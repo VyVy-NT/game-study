@@ -1942,11 +1942,14 @@
 
       hasActiveTeamConnection(teamIdx) {
         const list = this.hostConnections[teamIdx];
-        if (!Array.isArray(list)) return false;
-        this.hostConnections[teamIdx] = list.filter(c => c.open);
-        return this.hostConnections[teamIdx].length > 0;
+        if (!Array.isArray(list))
+          return false;
+        const active =
+          list.filter(c => c && c.open);
+        this.hostConnections[teamIdx] = active;
+        return active.length > 0;
       },
-
+      
       cleanup() {
         clearInterval(this.retryTimer);
         clearInterval(this.heartbeatTimer);
@@ -1967,9 +1970,10 @@
         }
         this.peerConn = null;
         this.clientConn = null;
-        this.hostConnections = {};
         this.joinConfirmed = false;
         this.isConnecting = false;
+        this.hostConnections = {};
+        this.teamReadyStates = {};
       },
 
       buildHostSnapshot() {
@@ -2003,6 +2007,7 @@
         this.cleanup();
         this.mode = "host";
         this.roomCode = this.generateCode();
+        this.hostConnections = {};
         this.teamReadyStates = {};
         this.processedMsgIds.clear();
         this.seenRelayIds.clear();
