@@ -2990,29 +2990,34 @@
         return;
       }
       startGameForce();
-}
+    }
     
     function startGameForce() {
-      // if (NetworkManager.mode === "host") {
-      //   const connectedTeams =
-      //      TEAM_CONFIGS
-      //        .slice(0, appState.teamCount)
-      //        .filter((_, idx) =>
-      //           NetworkManager.hasActiveTeamConnection(idx));
-      //   const readyTeams =
-      //         connectedTeams.filter((_, idx) =>
-      //              NetworkManager.teamReadyStates[idx]);
-      // }
+      // ✅ FIX 1: Lấy biến deck ra ngoài để dùng chung cho mọi chế độ (Host/Offline)
       const deck = getCurrentDeck();
-      if (!deck || deck.questions.length === 0) {
-        showToast("Bộ đề hiện tại chưa có câu hỏi!");
+      // ✅ FIX 2: Kiểm tra deck ngay từ đầu, nếu trống thì báo và dừng lại
+      if (!deck || !deck.questions || deck.questions.length === 0) {
+        showToast("⚠️ Bộ đề hiện tại chưa có câu hỏi! Vui lòng kiểm tra lại.");
         return;
       }
-      
+      // Chỉ kiểm tra kết nối nếu đang ở chế độ Host
+      if (NetworkManager.mode === "host") {
+        const connectedTeams =
+            TEAM_CONFIGS
+            .slice(0, appState.teamCount)
+            .filter((_, idx) =>
+                NetworkManager.hasActiveTeamConnection(idx));
+        const readyTeams =
+            connectedTeams.filter((_, idx) =>
+                NetworkManager.teamReadyStates[idx]);
+        
+        // (Giữ nguyên logic kiểm tra của bạn nếu cần)
+      }
       closeHostRoomModal();
       document.getElementById("homeScreen").classList.add("hidden");
       document.getElementById("podiumModal").classList.add("hidden");
       document.getElementById("gameScreen").classList.remove("hidden");
+      // ✅ FIX 3: Giờ biến deck đã được định nghĩa, dòng này sẽ chạy bình thường
       document.getElementById("activeDeckBadge").textContent = deck.name;
 
       const roomBadge = document.getElementById("liveRoomBadge");
