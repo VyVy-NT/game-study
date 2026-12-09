@@ -1871,6 +1871,7 @@
       roomCode: "",
       hostConnections: {},
       teamReadyStates: {},
+      teamOwnerIds: {},
       clientConn: null,
       clientTeamIdx: 0,
       clientId: "cli_" + Math.random().toString(36).slice(2, 9),
@@ -2285,8 +2286,11 @@
         this.clientTeamIdx = teamIdx;
         this.joinConfirmed = false;
         this.isConnecting = true;
-
-        this.sendToHost({ type: "JOIN_TEAM", teamIdx: this.clientTeamIdx });
+        this.sendToHost({
+          type: "JOIN_TEAM",
+          teamIdx: this.clientTeamIdx,
+          clientId: this.clientId
+        });
         clearInterval(this.retryTimer);
         let tries = 0;
         this.retryTimer = setInterval(() => {
@@ -2298,7 +2302,11 @@
           if (onStatusChange) {
             onStatusChange(`⏳ Đang chờ máy chủ xác nhận vào đội (lần ${tries})...`);
           }
-          this.sendToHost({ type: "JOIN_TEAM", teamIdx: this.clientTeamIdx });
+          this.sendToHost({
+            type: "JOIN_TEAM",
+            teamIdx: this.clientTeamIdx,
+            clientId: this.clientId
+          });        
         }, 1600);
       },
 
@@ -2559,11 +2567,11 @@
       if (!data || !data.type) return;
       if (data.type === "JOIN_TEAM") {
         const tIdx = Number(data.teamIdx);
-        const currentConnections =
-          Array.isArray(NetworkManager.hostConnections[tIdx])
-          ? NetworkManager.hostConnections[tIdx]
-          : [];
-        if (currentConnections.length > 1) {
+        const clientId = data.clientId || "unknown";
+        if (
+          NetworkManager.teamOwnerIds[tIdx] &&
+          NetworkManager.teamOwnerIds[tIdx] !== clientId
+        ) {
           if (replyFn) {
             replyFn({
               type: "JOIN_REJECTED",
@@ -2572,10 +2580,7 @@
           }
           return;
         }
-        if (isNaN(tIdx) || tIdx < 0 || tIdx >= appState.teamCount) {
-          if (replyFn) replyFn({ type: "JOIN_REJECTED", reason: `Phòng chỉ mở ${appState.teamCount} đội!` });
-          return;
-        }
+        NetworkManager.teamOwnerIds[tIdx] = clientId;
         const cfg = TEAM_CONFIGS[tIdx];
         renderHostConnectedTeams();
         const acceptPayload = {
