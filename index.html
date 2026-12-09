@@ -2614,8 +2614,14 @@
         type: "TEAM_READY",
         teamIdx: NetworkManager.clientTeamIdx
       });
-
-      showToast("✅ Đã báo sẵn sàng!");
+      const btn = document.querySelector(
+        "#clientBodyArea button"
+      );
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = "✅ ĐÃ SẴN SÀNG";
+      }
+      showToast("✅ Đã gửi tín hiệu sẵn sàng");
     }
 
     function sendTeamQuestionToClient(teamIdx) {
@@ -2684,6 +2690,22 @@
         document.getElementById("clientRoomLabel").textContent = "Phòng: " + NetworkManager.roomCode;
         document.getElementById("clientTeamNameLabel").textContent = data.teamName;
         document.getElementById("clientTeamNameLabel").style.color = data.color;
+        document.getElementById("clientBodyArea").innerHTML = `
+        <div class="bamboo-board p-6 text-center my-auto">
+        <div class="text-4xl mb-2">🪁</div>
+        <h3 class="text-xl font-black text-amber-950"> 
+        Đã Kết Nối Thành Công!
+        </h3>
+        <p class="text-sm font-semibold text-amber-900 mt-1">
+        Hãy bấm Sẵn Sàng khi đội bạn đã chuẩn bị xong.
+        </p>
+        <button
+        onclick="sendReadySignal()"
+        class="bamboo-btn bamboo-btn-green mt-4 px-5 py-3 rounded-xl text-base font-black">
+        ✅ SẴN SÀNG
+        </button>
+        </div>
+        `;
         NetworkManager.sendToHost({ type: "REQUEST_STATE", teamIdx: myIdx });
       } else if (data.type === "QUESTION_UPDATE") {
         clearTimeout(clientTransitionTimer);
