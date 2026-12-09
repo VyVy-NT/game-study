@@ -2003,7 +2003,7 @@
         this.cleanup();
         this.mode = "host";
         this.roomCode = this.generateCode();
-        this.hostConnections = {};
+        this.teamReadyStates = {};
         this.processedMsgIds.clear();
         this.seenRelayIds.clear();
         const code = this.roomCode;
@@ -2442,57 +2442,50 @@
     function renderHostConnectedTeams() {
       const box = document.getElementById("hostConnectedTeamsList");
       if (!box) return;
-
       box.innerHTML = TEAM_CONFIGS
         .slice(0, appState.teamCount)
         .map((cfg, idx) => {
-
-          const connected =
-          NetworkManager.hasActiveTeamConnection(idx);
-
-          const ready =
-            NetworkManager.teamReadyStates &&
+          const connected = NetworkManager.hasActiveTeamConnection(idx);
+          const ready = NetworkManager.teamReadyStates &&
             NetworkManager.teamReadyStates[idx] === true;
-
+          const count =
+            Array.isArray(NetworkManager.hostConnections[idx])
+            ? NetworkManager.hostConnections[idx].length
+            : 0;
           return `
-            <div class="bg-white border-2 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5" style="border-color:${cfg.color}">
-
-               <div class="min-w-0">
-                <div class="text-xs font-black text-amber-950 truncate">${escapeHtml(appState.teamNames[idx])}</div>
-
-                <div class="text-[10px] font-bold ${
-                  connected
-                    ? (ready
-                        ? "text-emerald-700"
-                        : "text-amber-600")
-                    : "text-amber-800/70"
-                }">
-
-                  ${
-                    connected
-                      ? (ready
-                          ? "🟢 Đã kết nối • ✅ Ready"
-                          : "🟢 Đã kết nối • ⏳ Chưa Ready")
-                      : "⚪ Chờ máy con / Bấm trực tiếp"
-                  }
-
-                </div>
-              </div>
-
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${
-                connected
-                  ? (ready
-                      ? "bg-emerald-500 animate-pulse"
-                      : "bg-yellow-400 animate-pulse")
-                  : "bg-stone-300"
-              }"></span>
-
+          <div class="bg-white border-2 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5" style="border-color:${cfg.color}">
+          <div class="min-w-0">
+            <div class="text-xs font-black text-amber-950 truncate">
+              ${escapeHtml(appState.teamNames[idx])}
             </div>
-          `;
+            <div class="text-[10px] font-bold ${
+              connected
+                ? (ready
+                    ? "text-emerald-700"
+                    : "text-amber-600")
+                : "text-amber-800/70"
+            }">
+            ${
+              connected
+              ? (ready
+                 ? `🟢 ${count} thiết bị • ✅ Ready`
+                 : `🟢 ${count} thiết bị • ⏳ Chưa Ready`)
+              : "⚪ Chờ máy con / Bấm trực tiếp"
+            }
+            </div>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${
+              connected
+              ? (ready
+                 ? "bg-emerald-500 animate-pulse"
+                 : "bg-yellow-400 animate-pulse")
+              : "bg-stone-300"
+            }"></span>
+            </div>
+            `;
         })
         .join("");
     }
-
     function updateClientTeamDropdown(names) {
       const sel = document.getElementById("clientTeamSelect");
       if (!sel || !Array.isArray(names) || names.length === 0) return;
@@ -2562,6 +2555,15 @@
       if (!data || !data.type) return;
       if (data.type === "JOIN_TEAM") {
         const tIdx = Number(data.teamIdx);
+        if (NetworkManager.hasActiveTeamConnection(tIdx)) {
+          if (replyFn) {
+            replyFn({
+                type: "JOIN_REJECTED",
+                reason: "Đội này đã có người kết nối rồi!"
+            });
+          }
+          return;
+        }
         if (isNaN(tIdx) || tIdx < 0 || tIdx >= appState.teamCount) {
           if (replyFn) replyFn({ type: "JOIN_REJECTED", reason: `Phòng chỉ mở ${appState.teamCount} đội!` });
           return;
@@ -2601,9 +2603,9 @@
           }
           handleTeamAnswer(tIdx, optIdx, true);
         }
-      } else if(data.type === "TEAM_READY"){
-    	NetworkManager.teamReadyStates[data.teamIdx] = true;
-    	renderHostConnectedTeams();
+      } else if (data.type === "TEAM_READY") {
+        NetworkManager.teamReadyStates[data.teamIdx] = true;
+        renderHostConnectedTeams();
       }
     }
 
