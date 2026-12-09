@@ -2609,6 +2609,7 @@
         renderHostConnectedTeams();
         const acceptPayload = {
           type: "JOIN_ACCEPTED",
+          clientId: clientId,
           targetTeamIdx: tIdx,
           teamIdx: tIdx,
           teamName: appState.teamNames[tIdx],
@@ -2718,7 +2719,13 @@
         NetworkManager.isConnecting = false;
         clearInterval(NetworkManager.retryTimer);
         document.getElementById("clientJoinStatus").textContent = "❌ " + (data.reason || "Không thể vào đội!");
-      } else if (data.type === "JOIN_ACCEPTED") {
+      } else if (
+        data.type === "JOIN_ACCEPTED" &&
+        data.clientId &&
+        data.clientId !== NetworkManager.clientId
+      ) {
+        return;
+      }else if (data.type === "JOIN_ACCEPTED") {
         NetworkManager.joinConfirmed = true;
         NetworkManager.isConnecting = false;
         clearInterval(NetworkManager.retryTimer);
@@ -2978,14 +2985,12 @@
     
     function startGameForce() {
       if (NetworkManager.mode === "host") {
-
-         const connectedTeams =
+        const connectedTeams =
            TEAM_CONFIGS
              .slice(0, appState.teamCount)
              .filter((_, idx) =>
                 NetworkManager.hasActiveTeamConnection(idx));
-
-         const readyTeams =
+        const readyTeams =
               connectedTeams.filter((_, idx) =>
                    NetworkManager.teamReadyStates[idx]); 
         const deck = getCurrentDeck();
@@ -2993,6 +2998,7 @@
           showToast("Bộ đề hiện tại chưa có câu hỏi!");
           return;
         }
+      }
         
       closeHostRoomModal();
       document.getElementById("homeScreen").classList.add("hidden");
