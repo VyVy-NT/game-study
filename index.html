@@ -2506,6 +2506,9 @@
     }
     
     function resetTeamConnection(teamIdx){
+      NetworkManager.sendToTeam(teamIdx,{
+        type:"FORCE_DISCONNECT"
+      });
       delete NetworkManager.hostConnections[teamIdx];
       delete NetworkManager.teamReadyStates[teamIdx];
       delete NetworkManager.teamOwnerIds[teamIdx];
@@ -2751,6 +2754,12 @@
         </div>
         `;
         NetworkManager.sendToHost({ type: "REQUEST_STATE", teamIdx: myIdx });
+      } else if(data.type === "FORCE_DISCONNECT"){
+        alert(
+          "Giáo viên đã reset đội này"
+        );
+        disconnectClient();
+        openClientJoinModal();
       } else if (data.type === "QUESTION_UPDATE") {
         clearTimeout(clientTransitionTimer);
         clearTimeout(clientSyncFallbackTimer);
@@ -2984,22 +2993,22 @@
 }
     
     function startGameForce() {
-      if (NetworkManager.mode === "host") {
-        const connectedTeams =
-           TEAM_CONFIGS
-             .slice(0, appState.teamCount)
-             .filter((_, idx) =>
-                NetworkManager.hasActiveTeamConnection(idx));
-        const readyTeams =
-              connectedTeams.filter((_, idx) =>
-                   NetworkManager.teamReadyStates[idx]); 
-        const deck = getCurrentDeck();
-        if (!deck || deck.questions.length === 0) {
-          showToast("Bộ đề hiện tại chưa có câu hỏi!");
-          return;
-        }
+      // if (NetworkManager.mode === "host") {
+      //   const connectedTeams =
+      //      TEAM_CONFIGS
+      //        .slice(0, appState.teamCount)
+      //        .filter((_, idx) =>
+      //           NetworkManager.hasActiveTeamConnection(idx));
+      //   const readyTeams =
+      //         connectedTeams.filter((_, idx) =>
+      //              NetworkManager.teamReadyStates[idx]);
+      // }
+      const deck = getCurrentDeck();
+      if (!deck || deck.questions.length === 0) {
+        showToast("Bộ đề hiện tại chưa có câu hỏi!");
+        return;
       }
-        
+      
       closeHostRoomModal();
       document.getElementById("homeScreen").classList.add("hidden");
       document.getElementById("podiumModal").classList.add("hidden");
