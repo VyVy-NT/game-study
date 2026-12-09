@@ -2560,11 +2560,15 @@
       if (!data || !data.type) return;
       if (data.type === "JOIN_TEAM") {
         const tIdx = Number(data.teamIdx);
-        if (NetworkManager.hasActiveTeamConnection(tIdx)) {
+        const currentConnections =
+          Array.isArray(NetworkManager.hostConnections[tIdx])
+          ? NetworkManager.hostConnections[tIdx]
+          : [];
+        if (currentConnections.length > 1) {
           if (replyFn) {
             replyFn({
-                type: "JOIN_REJECTED",
-                reason: "Đội này đã có người kết nối rồi!"
+              type: "JOIN_REJECTED",
+              reason: "Đội này đã có người kết nối rồi!"
             });
           }
           return;
