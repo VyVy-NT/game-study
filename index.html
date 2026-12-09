@@ -2493,11 +2493,27 @@
                  : "bg-yellow-400 animate-pulse")
               : "bg-stone-300"
             }"></span>
+            <button 
+            onclick="resetTeamConnection(${idx})"
+            class="text-red-600 text-xs font-black">
+            Reset
+            </button>
             </div>
             `;
         })
         .join("");
     }
+    
+    function resetTeamConnection(teamIdx){
+      delete NetworkManager.hostConnections[teamIdx];
+      delete NetworkManager.teamReadyStates[teamIdx];
+      renderHostConnectedTeams();
+      showToast(
+        "Đã reset đội " + 
+        appState.teamNames[teamIdx]
+      );
+    }
+    
     function updateClientTeamDropdown(names) {
       const sel = document.getElementById("clientTeamSelect");
       if (!sel || !Array.isArray(names) || names.length === 0) return;
@@ -2911,8 +2927,48 @@
       };
       requestAnimationFrame(anim);
     }
-
+    
     function startGame() {
+      const connectedTeams =
+        TEAM_CONFIGS
+        .slice(0, appState.teamCount)
+        .filter((_, idx) =>
+            NetworkManager.hasActiveTeamConnection(idx));
+      const readyTeams =
+        connectedTeams.filter((_, idx) =>
+          NetworkManager.teamReadyStates[idx]);
+      if (
+        connectedTeams.length > 0 &&
+        readyTeams.length < connectedTeams.length
+      ) {
+        const notReadyTeams = [];
+        for(let i=0;i<appState.teamCount;i++){
+          if(
+              NetworkManager.hasActiveTeamConnection(i) &&
+              !NetworkManager.teamReadyStates[i]
+          ){
+            notReadyTeams.push(
+                  appState.teamNames[i]
+            );
+          }
+        }
+        
+        showCustomDialog({
+            title:"⚠️ Chưa đủ đội sẵn sàng",
+            message:
+                "Các đội chưa sẵn sàng:\n\n" +
+                notReadyTeams.join(", ") +
+                "\n\nBạn vẫn muốn bắt đầu?",
+            onConfirm: () => {
+                startGameForce();
+            }
+        });
+        return;
+      }
+      startGameForce();
+}
+    
+    function startGameForce() {
       if (NetworkManager.mode === "host") {
 
          const connectedTeams =
@@ -2924,16 +2980,35 @@
          const readyTeams =
               connectedTeams.filter((_, idx) =>
                    NetworkManager.teamReadyStates[idx]);
+        if (
+    connectedTeams.length > 0 &&
+    readyTeams.length < connectedTeams.length
+) {
 
-         if (
-             connectedTeams.length > 0 &&
-             readyTeams.length < connectedTeams.length
-         ) {
-            showToast(
-              "Vẫn còn đội chưa bấm Sẵn Sàng!"
-            );
-            return;
-         }
+    const notReadyTeams = [];
+
+    for(let i=0;i<appState.teamCount;i++){
+      if(
+        NetworkManager.hasActiveTeamConnection(i) &&
+        !NetworkManager.teamReadyStates[i]
+      ){
+        notReadyTeams.push(
+          appState.teamNames[i]
+        );
+      }
+    }
+          showCustomDialog({
+            title: "⚠️ Chưa đủ đội sẵn sàng",
+            message:
+              "Các đội chưa sẵn sàng:\n\n" +
+              notReadyTeams.join(", ") +
+              "\n\nBạn vẫn muốn bắt đầu?",
+            onConfirm: () => {
+              startGameForce();
+            }
+          });
+          return;
+        }
       }
       const deck = getCurrentDeck();
       if (!deck || deck.questions.length === 0) {
