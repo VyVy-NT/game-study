@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thả Diều Trí Tuệ - Hội Thi Làng Quê</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wood-dark: #4a2c11;
+      --wood-mid: #7c4d25;
+      --wood-light: #b87a3d;
+      --bamboo-light: #e7c98b;
+      --bamboo-gold: #d4a348;
+      --ink: #2c1810;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #87ceeb;
+      color: var(--ink);
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Phong cách bảng tre gỗ truyền thống */
+    .bamboo-board {
+      background: linear-gradient(180deg, #f9e8c3 0%, #edd19a 100%);
+      border: 4px solid #5c3718;
+      box-shadow: 0 8px 0 #3d220c, 0 14px 24px rgba(44, 24, 16, 0.35), inset 0 2px 0 rgba(255,255,255,0.7);
+      border-radius: 18px;
+      position: relative;
+    }
+
+    .bamboo-btn {
+      background: linear-gradient(180deg, #e59a38 0%, #c87518 100%);
+      border: 3px solid #3d220c;
+      box-shadow: 0 5px 0 #3d220c, inset 0 2px 0 rgba(255,255,255,0.45);
+      color: #fffdf7;
+      text-shadow: 1px 1px 0 #3d220c;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .bamboo-btn:hover {
+      filter: brightness(1.06);
+    }
+    .bamboo-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #3d220c, inset 0 2px 0 rgba(255,255,255,0.3);
+    }
+
+    .bamboo-btn-green {
+      background: linear-gradient(180deg, #4da843 0%, #2e7a26 100%);
+    }
+    .bamboo-btn-red {
+      background: linear-gradient(180deg, #dc4c3e 0%, #a8281c 100%);
+    }
+    .bamboo-btn-blue {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+
+    /* Đèn lồng đung đưa */
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+    .lantern-swing {
+      transform-origin: 50% 0%;
+      animation: lanternSway 4.2s ease-in-out infinite;
+    }
+    .lantern-swing-delay {
+      transform-origin: 50% 0%;
+      animation: lanternSway 4.8s ease-in-out infinite 1.3s;
+    }
+
+    /* Thanh cuộn tinh gọn trong modal và khung câu hỏi */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(92, 55, 24, 0.1);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(92, 55, 24, 0.45);
+      border-radius: 99px;
+    }
+
+    /* Hiệu ứng rung nhẹ khi sai & nảy khi đúng */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-wrong {
+      animation: shakeWrong 0.36s ease-in-out;
+    }
+
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .anim-correct {
+      animation: popCorrect 0.35s ease-out;
+    }
+
+    /* Đảm bảo layout 2 tầng khít 100vh */
+    #gameScreen {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #skyStage {
+      height: 56%;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    #quizStage {
+      height: 44%;
+      width: 100%;
+      background: linear-gradient(180deg, #4b3118 0%, #331f0d 100%);
+      border-top: 4px solid #2c1810;
+      padding: 6px;
+      display: grid;
+      gap: 6px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. MÀN HÌNH TRANG CHỦ ==================== -->
+  <div id="homeScreen" class="relative w-full h-screen h-[100dvh] overflow-hidden flex flex-col justify-between">
+    <!-- Nền SVG Tranh Làng Quê Việt Nam Xưa -->
+    <svg id="homeBgSvg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="homeSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4ea8de" />
+          <stop offset="55%" stop-color="#9ad5f5" />
+          <stop offset="85%" stop-color="#fde4a6" />
+          <stop offset="100%" stop-color="#fbd07c" />
+        </linearGradient>
+        <radialGradient id="homeSunGlow" cx="76%" cy="24%" r="32%">
+          <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95" />
+          <stop offset="35%" stop-color="#fde047" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="homeHillFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#76b893" />
+          <stop offset="100%" stop-color="#4f9472" />
+        </linearGradient>
+        <linearGradient id="homeFieldGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a3d95b" />
+          <stop offset="100%" stop-color="#65a832" />
+        </linearGradient>
+        <linearGradient id="homeDikeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6cb33f" />
+          <stop offset="40%" stop-color="#488725" />
+          <stop offset="100%" stop-color="#2e5c15" />
+        </linearGradient>
+        <linearGradient id="lanternRed" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#b91c1c" />
+          <stop offset="45%" stop-color="#ef4444" />
+          <stop offset="100%" stop-color="#991b1b" />
+        </linearGradient>
+      </defs>
+
+      <!-- Bầu trời & Mặt trời -->
+      <rect width="1440" height="810" fill="url(#homeSkyGrad)" />
+      <circle cx="1095" cy="195" r="240" fill="url(#homeSunGlow)" />
+      <circle cx="1095" cy="195" r="46" fill="#fffbeb" stroke="#fcd34d" stroke-width="3" />
+
+      <!-- Mây bông 2D -->
+      <g opacity="0.92">
+        <path d="M160,170 Q180,130 225,140 Q255,105 305,125 Q350,115 370,155 Q405,165 395,195 L150,195 Q130,180 160,170 Z" fill="#ffffff" />
+        <path d="M155,185 L395,185 Q390,198 370,198 L165,198 Q150,196 155,185 Z" fill="#dbeafe" />
+      </g>
+      <g opacity="0.88" transform="translate(640, -40) scale(0.85)">
+        <path d="M160,170 Q180,130 225,140 Q255,105 305,125 Q350,115 370,155 Q405,165 395,195 L150,195 Q130,180 160,170 Z" fill="#ffffff" />
+        <path d="M155,185 L395,185 Q390,198 370,198 L165,198 Q150,196 155,185 Z" fill="#fef3c7" />
+      </g>
+
+      <!-- Núi xa & Lũy tre -->
+      <path d="M0,510 Q240,420 520,485 T1060,465 T1440,490 L1440,620 L0,620 Z" fill="url(#homeHillFar)" />
+      <!-- Cánh đồng lúa -->
+      <path d="M0,545 Q480,520 960,545 T1440,535 L1440,670 L0,670 Z" fill="url(#homeFieldGrad)" />
+      <!-- Mái đình làng cổ kính bên phải -->
+      <g transform="translate(1110, 445)">
+        <rect x="45" y="75" width="150" height="55" fill="#7c3f1d" stroke="#2c1810" stroke-width="2" />
+        <rect x="65" y="90" width="24" height="40" fill="#3d1e0d" />
+        <rect x="108" y="90" width="24" height="40" fill="#3d1e0d" />
+        <rect x="151" y="90" width="24" height="40" fill="#3d1e0d" />
+        <path d="M10,78 Q60,55 120,25 Q180,55 230,78 Q200,82 120,76 Q40,82 10,78 Z" fill="#b93829" stroke="#2c1810" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M8,78 Q-8,65 -2,52 Q8,66 25,73" fill="#b93829" stroke="#2c1810" stroke-width="2" />
+        <path d="M232,78 Q248,65 242,52 Q232,66 215,73" fill="#b93829" stroke="#2c1810" stroke-width="2" />
+      </g>
+
+      <!-- Triền đê xanh mượt -->
+      <path d="M0,615 Q380,575 780,605 T1440,585 L1440,810 L0,810 Z" fill="url(#homeDikeGrad)" stroke="#2c1810" stroke-width="2.5" />
+      <path d="M0,655 Q420,625 890,650 T1440,635 L1440,810 L0,810 Z" fill="#3c731d" opacity="0.45" />
+
+      <!-- Cánh diều sáo bay trên bầu trời trang chủ -->
+      <g transform="translate(260, 145) rotate(-14)">
+        <path d="M80,180 Q30,270 -60,360" fill="none" stroke="#fffbeb" stroke-width="2" stroke-dasharray="4 3" opacity="0.8" />
+        <path d="M80,10 C125,45 155,95 160,145 C120,130 95,135 80,175 C65,135 40,130 0,145 C5,95 35,45 80,10 Z" fill="#ef4444" stroke="#2c1810" stroke-width="2.5" />
+        <path d="M80,10 C105,55 115,105 80,175 C45,105 55,55 80,10 Z" fill="#facc15" stroke="#2c1810" stroke-width="2" />
+        <rect x="64" y="4" width="32" height="10" rx="4" fill="#d97706" stroke="#2c1810" stroke-width="2" />
+        <path d="M80,175 Q60,220 85,265 T75,345" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" />
+        <path d="M62,145 Q40,190 55,235" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" />
+        <path d="M98,145 Q120,190 105,235" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round" />
+      </g>
+
+      <!-- Cành tre & Đèn lồng Hội An đung đưa hai góc trên -->
+      <g>
+        <path d="M-10,0 Q130,30 290,15" fill="none" stroke="#2d5a1e" stroke-width="8" stroke-linecap="round" />
+        <path d="M95,18 L125,42 M105,20 L80,45 M210,18 L240,40" stroke="#3f7d28" stroke-width="3" stroke-linecap="round" />
+        <g transform="translate(155, 20)">
+          <g class="lantern-swing">
+            <line x1="0" y1="0" x2="0" y2="26" stroke="#2c1810" stroke-width="2.5" />
+            <ellipse cx="0" cy="58" rx="26" ry="32" fill="url(#lanternRed)" stroke="#2c1810" stroke-width="2.5" />
+            <ellipse cx="0" cy="58" rx="14" ry="32" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.7" />
+            <rect x="-12" y="24" width="24" height="6" rx="2" fill="#f59e0b" stroke="#2c1810" stroke-width="2" />
+            <rect x="-12" y="88" width="24" height="6" rx="2" fill="#f59e0b" stroke="#2c1810" stroke-width="2" />
+            <line x1="0" y1="94" x2="0" y2="118" stroke="#dc2626" stroke-width="3" />
+          </g>
+        </g>
+
+        <path d="M1450,0 Q1310,35 1140,18" fill="none" stroke="#2d5a1e" stroke-width="8" stroke-linecap="round" />
+        <g transform="translate(1275, 22)">
+          <g class="lantern-swing-delay">
+            <line x1="0" y1="0" x2="0" y2="28" stroke="#2c1810" stroke-width="2.5" />
+            <ellipse cx="0" cy="60" rx="26" ry="32" fill="url(#lanternRed)" stroke="#2c1810" stroke-width="2.5" />
+            <ellipse cx="0" cy="60" rx="14" ry="32" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.7" />
+            <rect x="-12" y="26" width="24" height="6" rx="2" fill="#f59e0b" stroke="#2c1810" stroke-width="2" />
+            <rect x="-12" y="90" width="24" height="6" rx="2" fill="#f59e0b" stroke="#2c1810" stroke-width="2" />
+            <line x1="0" y1="96" x2="0" y2="120" stroke="#dc2626" stroke-width="3" />
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Thanh công cụ góc trên trang chủ -->
+    <div class="relative z-10 flex justify-between items-center px-4 pt-3 sm:px-8 sm:pt-5">
+      <div class="bamboo-board px-3 py-1.5 text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2">
+        <span>🏮</span>
+        <span>Hội Thi Làng Quê Việt Nam</span>
+      </div>
+      <button id="homeSoundBtn" onclick="toggleAudio()" class="bamboo-btn px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5" title="Bật/Tắt tiếng sáo trúc">
+        <span id="homeSoundIcon">🔇</span>
+        <span class="hidden sm:inline" id="homeSoundText">Sáo Trúc: Tắt</span>
+      </button>
+    </div>
+
+    <!-- Khung Bảng Tre Trung Tâm Thiết Lập Trò Chơi -->
+    <div class="relative z-10 flex-1 flex items-center justify-center px-3 py-2 overflow-y-auto">
+      <div class="bamboo-board w-full max-w-3xl p-4 sm:p-6 my-auto">
+        <!-- Tiêu đề Hội Thi -->
+        <div class="text-center mb-3 sm:mb-4">
+          <div class="inline-block bg-red-700 text-amber-100 text-[11px] sm:text-xs font-extrabold tracking-widest uppercase px-3 py-0.5 rounded-full border-2 border-amber-950 mb-1 shadow">
+            Trò Chơi Trắc Nghiệm Đồng Đội
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-black text-amber-950 tracking-tight drop-shadow-sm">
+            Thả Diều Trí Tuệ
+          </h1>
+          <p class="text-xs sm:text-sm text-amber-900 font-medium mt-0.5">
+            Trả lời nhanh & chính xác để đưa cánh diều truyền thống bay cao nhất bầu trời!
+          </p>
+        </div>
+
+        <!-- Chọn Bộ Đề & Số Đội -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div class="bg-amber-50/90 border-2 border-amber-900/40 rounded-xl p-2.5">
+            <label class="block text-xs font-extrabold uppercase text-amber-900 mb-1">📚 Chọn Bộ Đề Câu Hỏi</label>
+            <select id="deckSelectHome" class="w-full bg-white border-2 border-amber-800 rounded-lg px-2.5 py-1.5 text-sm font-bold text-amber-950 focus:outline-none"></select>
+          </div>
+
+          <div class="bg-amber-50/90 border-2 border-amber-900/40 rounded-xl p-2.5">
+            <label class="block text-xs font-extrabold uppercase text-amber-900 mb-1">🚩 Số Đội Thi Đấu (1 - 6 Đội)</label>
+            <div id="teamCountSelector" class="grid grid-cols-6 gap-1.5">
+              <!-- Render bằng JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tùy chỉnh tên các đội tham gia -->
+        <div class="bg-amber-50/90 border-2 border-amber-900/40 rounded-xl p-2.5 mb-4">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="text-xs font-extrabold uppercase text-amber-900">🎨 Tên & Linh Vật Diều Các Đội</span>
+            <span class="text-[11px] text-amber-800 font-semibold">Bấm vào tên để sửa</span>
+          </div>
+          <div id="teamInputsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+
+        <!-- 3 Nút Hành Động Lớn Phong Cách Bảng Tre Gỗ -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="startGame()" class="bamboo-btn bamboo-btn-green py-3 px-4 rounded-2xl text-base sm:text-lg font-black flex items-center justify-center gap-2">
+            <span>🪁</span>
+            <span>CHƠI NGAY</span>
+          </button>
+          <button onclick="openRoomHostModal()" class="bamboo-btn bamboo-btn-blue py-3 px-4 rounded-2xl text-base sm:text-lg font-black flex items-center justify-center gap-2">
+            <span>📡</span>
+            <span>MỞ PHÒNG QR</span>
+          </button>
+          <button onclick="openQuestionModal()" class="bamboo-btn py-3 px-4 rounded-2xl text-base sm:text-lg font-black flex items-center justify-center gap-2">
+            <span>📜</span>
+            <span>CÀI ĐẶT CÂU HỎI</span>
+          </button>
+        </div>
+
+        <!-- Thanh gia nhập dành cho Máy Con -->
+        <div class="mt-3 pt-2.5 border-t-2 border-amber-900/20 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-950">📱 Học sinh dùng điện thoại/iPad để trả lời?</span>
+          <button onclick="openClientJoinModal()" class="w-full sm:w-auto bg-amber-800 hover:bg-amber-900 text-amber-50 border-2 border-amber-950 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black shadow cursor-pointer">
+            🔗 Nhập Mã Phòng Máy Con
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative z-10 text-center pb-2 text-[11px] font-bold text-amber-950/80">
+      Hỗ trợ chơi trực tiếp trên bảng tương tác hoặc quét mã QR từ điện thoại/iPad học sinh
+    </div>
+  </div>
+
+  <!-- ==================== 2. MÀN HÌNH CHƠI GAME (2 TẦNG - 100VH) ==================== -->
+  <div id="gameScreen" class="hidden">
+    <!-- TẦNG TRÊN (~56%): BẦU TRỜI & TRIỀN ĐÊ LÀNG QUÊ CHUNG -->
+    <div id="skyStage">
+      <!-- Thanh điều khiển nổi trên góc -->
+      <div class="absolute top-2 left-2 right-2 z-20 flex justify-between items-center pointer-events-none">
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button onclick="confirmBackHome()" class="bamboo-btn px-2.5 py-1 rounded-lg text-xs font-extrabold flex items-center gap-1">
+            <span>🏠</span><span class="hidden sm:inline">Trang chủ</span>
+          </button>
+          <div class="bamboo-board px-2.5 py-1 rounded-lg text-xs font-extrabold text-amber-950 hidden md:flex items-center gap-1.5">
+            <span>📖</span>
+            <span id="activeDeckBadge">Tiêu hóa tinh bột</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button id="liveRoomBadge" onclick="reopenHostRoomModal()" title="Bấm để mở lại mã QR phòng" class="hidden bamboo-board px-2.5 py-1 rounded-lg text-xs font-black text-blue-900 items-center gap-1 cursor-pointer hover:brightness-105">
+            <span>📡 QR Phòng:</span>
+            <span id="liveRoomCodeText" class="text-red-700 tracking-wider">----</span>
+          </button>
+          <button id="gameSoundBtn" onclick="toggleAudio()" class="bamboo-btn px-2.5 py-1 rounded-lg text-xs font-extrabold flex items-center gap-1">
+            <span id="gameSoundIcon">🔇</span>
+          </button>
+          <button onclick="finishGameEarly()" class="bamboo-btn bamboo-btn-red px-3 py-1 rounded-lg text-xs font-extrabold flex items-center gap-1">
+            <span>🏆</span><span>Tổng kết</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KHUNG CẢNH SVG ĐỘNG CHÍNH -->
+      <svg id="worldSvg" class="w-full h-full block" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2b8cbe" />
+            <stop offset="42%" stop-color="#6cc2ea" />
+            <stop offset="78%" stop-color="#d8f0fa" />
+            <stop offset="100%" stop-color="#fde6a8" />
+          </linearGradient>
+
+          <radialGradient id="sunAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fffbeb" stop-opacity="1" />
+            <stop offset="30%" stop-color="#fde047" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+          </radialGradient>
+
+          <linearGradient id="cloudBody" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="75%" stop-color="#f1f5f9" />
+            <stop offset="100%" stop-color="#cbd5e1" />
+          </linearGradient>
+
+          <linearGradient id="distantHill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#74b49b" />
+            <stop offset="100%" stop-color="#4e8d7c" />
+          </linearGradient>
+          <linearGradient id="bambooTreeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#5da832" />
+            <stop offset="100%" stop-color="#2f6617" />
+          </linearGradient>
+          <linearGradient id="riceFieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#b8e356" />
+            <stop offset="100%" stop-color="#7cb532" />
+          </linearGradient>
+
+          <linearGradient id="dikeGrassTop" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#76c442" />
+            <stop offset="45%" stop-color="#4d9426" />
+            <stop offset="100%" stop-color="#2d5e14" />
+          </linearGradient>
+
+          <linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffdfc4" />
+            <stop offset="100%" stop-color="#eab68c" />
+          </linearGradient>
+          <linearGradient id="nonLaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="50%" stop-color="#fde047" />
+            <stop offset="100%" stop-color="#ca8a04" />
+          </linearGradient>
+
+          <filter id="kiteShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1e293b" flood-opacity="0.22" />
+          </filter>
+          <filter id="charShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#14290a" flood-opacity="0.35" />
+          </filter>
+        </defs>
+
+        <!-- 1. BẦU TRỜI & MẶT TRỜI -->
+        <rect width="1440" height="460" fill="url(#skyGradient)" />
+        <circle cx="1180" cy="85" r="145" fill="url(#sunAura)" />
+        <circle cx="1180" cy="85" r="28" fill="#fffbeb" stroke="#fde047" stroke-width="2.5" />
+
+        <!-- Vạch độ cao tham chiếu mờ trên bầu trời -->
+        <g opacity="0.22" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 6">
+          <line x1="0" y1="75" x2="1440" y2="75" />
+          <line x1="0" y1="155" x2="1440" y2="155" />
+          <line x1="0" y1="235" x2="1440" y2="235" />
+        </g>
+        <g opacity="0.45" fill="#1e3a5f" font-size="10" font-weight="700">
+          <text x="12" y="71">100m - Tầng Mây Cao</text>
+          <text x="12" y="151">60m - Gió Lộng</text>
+          <text x="12" y="231">25m - Tầm Thấp</text>
+        </g>
+
+        <!-- 2. BỐN ĐÁM MÂY BÔNG TRÔI CHẦM CHẬM -->
+        <g id="cloudsLayer">
+          <g id="cloud0" transform="translate(120, 52)">
+            <path d="M25,45 Q40,15 75,22 Q100,0 135,15 Q170,8 185,35 Q210,42 200,62 L18,62 Q4,52 25,45 Z" fill="url(#cloudBody)" />
+            <path d="M22,54 L198,54 Q192,63 175,63 L30,63 Q18,62 22,54 Z" fill="#cbd5e1" opacity="0.6" />
+          </g>
+          <g id="cloud1" transform="translate(490, 95) scale(0.82)">
+            <path d="M25,45 Q40,15 75,22 Q100,0 135,15 Q170,8 185,35 Q210,42 200,62 L18,62 Q4,52 25,45 Z" fill="url(#cloudBody)" />
+          </g>
+          <g id="cloud2" transform="translate(880, 42) scale(1.08)">
+            <path d="M25,45 Q40,15 75,22 Q100,0 135,15 Q170,8 185,35 Q210,42 200,62 L18,62 Q4,52 25,45 Z" fill="url(#cloudBody)" />
+          </g>
+          <g id="cloud3" transform="translate(1260, 108) scale(0.75)">
+            <path d="M25,45 Q40,15 75,22 Q100,0 135,15 Q170,8 185,35 Q210,42 200,62 L18,62 Q4,52 25,45 Z" fill="url(#cloudBody)" />
+          </g>
+        </g>
+
+        <!-- 3. CẢNH QUAN LÀNG QUÊ VIỆT NAM XƯA -->
+        <path d="M0,315 Q260,255 560,300 T1120,285 T1440,305 L1440,380 L0,380 Z" fill="url(#distantHill)" />
+        <path d="M0,332 Q480,315 960,332 T1440,325 L1440,400 L0,400 Z" fill="url(#riceFieldGrad)" />
+
+        <!-- Rặng tre làng nhiều lớp bên trái -->
+        <g transform="translate(45, 255)">
+          <path d="M10,75 Q22,25 45,5 Q35,42 32,75 Z" fill="#2f6617" />
+          <path d="M28,75 Q45,15 75,0 Q60,40 55,75 Z" fill="url(#bambooTreeGrad)" />
+          <path d="M52,75 Q75,22 105,12 Q85,45 78,75 Z" fill="#468c24" />
+        </g>
+
+        <!-- Nhà tranh vách đất ấm cúng bên trái -->
+        <g transform="translate(165, 292)">
+          <rect x="14" y="24" width="64" height="28" fill="#d6b485" stroke="#2c1810" stroke-width="1.6" />
+          <rect x="38" y="32" width="14" height="20" fill="#5c3718" />
+          <path d="M4,26 L46,4 L88,26 Z" fill="#c28d46" stroke="#2c1810" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M12,22 L46,7 L80,22" fill="none" stroke="#9a6b2e" stroke-width="1.2" />
+        </g>
+
+        <!-- Mái đình cong cổ kính & Cây đa bên phải -->
+        <g transform="translate(1155, 265)">
+          <circle cx="155" cy="40" r="34" fill="#2f6617" />
+          <circle cx="182" cy="46" r="28" fill="#468c24" />
+          <rect x="158" y="55" width="14" height="30" fill="#5c3718" />
+          <rect x="26" y="46" width="96" height="34" fill="#7c3f1d" stroke="#2c1810" stroke-width="1.6" />
+          <rect x="40" y="56" width="14" height="24" fill="#3d1e0d" />
+          <rect x="67" y="56" width="14" height="24" fill="#3d1e0d" />
+          <rect x="94" y="56" width="14" height="24" fill="#3d1e0d" />
+          <path d="M4,48 Q40,32 74,14 Q108,32 144,48 Q115,50 74,47 Q33,50 4,48 Z" fill="#b93829" stroke="#2c1810" stroke-width="1.8" />
+          <path d="M4,48 Q-6,38 -2,30 Q5,40 16,44" fill="#b93829" stroke="#2c1810" stroke-width="1.5" />
+          <path d="M144,48 Q154,38 150,30 Q143,40 132,44" fill="#b93829" stroke="#2c1810" stroke-width="1.5" />
+        </g>
+
+        <!-- 4. TRIỀN ĐÊ CỎ XANH ĐIỂM HOA DẠI -->
+        <path d="M0,362 Q360,342 740,358 T1440,348 L1440,460 L0,460 Z" fill="url(#dikeGrassTop)" stroke="#2c1810" stroke-width="2" />
+        <path d="M0,398 Q420,382 880,396 T1440,386 L1440,460 L0,460 Z" fill="#366e19" opacity="0.5" />
+        <g id="wildFlowersLayer">
+          <circle cx="95" cy="378" r="3" fill="#fef08a" /><circle cx="102" cy="382" r="2.5" fill="#ffffff" />
+          <circle cx="310" cy="372" r="3" fill="#f472b6" /><circle cx="520" cy="376" r="3" fill="#fef08a" />
+          <circle cx="765" cy="374" r="3" fill="#ffffff" /><circle cx="1010" cy="370" r="3" fill="#fef08a" />
+          <circle cx="1290" cy="375" r="3" fill="#f472b6" />
+        </g>
+
+        <!-- 5. LỚP DÂY DIỀU ĐỘNG -->
+        <g id="kiteStringsLayer"></g>
+
+        <!-- 6. LỚP 6 NHÂN VẬT VIỆT NAM XƯA GẮN RIG XƯƠNG KHỚP TRÊN TRIỀN ĐÊ -->
+        <g id="charactersLayer"></g>
+
+        <!-- 7. LỚP 6 CÁNH DIỀU TRUYỀN THỐNG + NHÃN ĐIỂM & ĐỘ CAO -->
+        <g id="kitesLayer"></g>
+
+        <!-- 8. LỚP HIỆU ỨNG TƯƠNG TÁC +100Đ KHI TRẢ LỜI ĐÚNG -->
+        <g id="floatingEffectsLayer"></g>
+      </svg>
+    </div>
+
+    <!-- TẦNG DƯỚI (~44%): N KHUNG CÂU HỎI SONG SONG (1 ĐẾN 6 CỘT) -->
+    <div id="quizStage">
+      <!-- Render tự động 1 đến 6 khung đội chơi -->
+    </div>
+  </div>
+
+  <!-- ==================== 2B. MODAL MỞ PHÒNG MÁY CHỦ & GIAO DIỆN MÁY CON ==================== -->
+  <!-- Modal Máy Chủ mở phòng chờ các máy con kết nối -->
+  <div id="hostRoomModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bamboo-board w-full max-w-2xl p-4 sm:p-6 max-h-[94vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h3 class="text-xl font-black text-amber-950">📡 Phòng Thi Đa Thiết Bị (Máy Chủ)</h3>
+          <p class="text-xs text-amber-900 font-semibold">Học sinh quét mã QR hoặc mở link phòng trên điện thoại/iPad để chọn đội và trả lời</p>
+        </div>
+        <button onclick="closeHostRoomModal()" class="bamboo-btn bamboo-btn-red px-3 py-1 rounded-xl text-xs font-black">✕ Đóng</button>
+      </div>
+
+      <div class="bg-amber-50 border-2 border-amber-800 rounded-2xl p-3 mb-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left flex-1 min-w-0">
+          <div class="text-xs font-extrabold uppercase text-amber-800">Mã Phòng Của Bạn:</div>
+          <div id="hostRoomCodeDisplay" class="text-3xl sm:text-4xl font-black tracking-widest text-red-700 select-all">ĐANG TẠO...</div>
+          <div id="hostNetworkStatus" class="text-[11px] font-bold text-emerald-700 mt-0.5">Đang khởi tạo kênh kết nối...</div>
+          <div id="qrLinkPreview" class="text-[11px] font-mono text-amber-950 bg-amber-100/90 border border-amber-800/30 rounded-lg px-2 py-1 truncate mt-1.5"></div>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <div id="hostQrBox" class="bg-white p-2.5 rounded-xl border-2 border-amber-800 shadow-sm hidden">
+            <div id="hostQrCanvas" class="w-36 h-36 flex items-center justify-center"></div>
+          </div>
+          <button onclick="copyRoomLink()" class="bamboo-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-black shrink-0 w-full">
+            📋 Sao Chép Link Mời
+          </button>
+        </div>
+      </div>
+
+      <!-- Hướng dẫn & Cấu hình Link GitHub Pages khi mở cục bộ/sandbox -->
+      <div id="sandboxShareHint" class="hidden bg-amber-200/85 border-2 border-amber-800/40 rounded-xl px-3 py-2.5 mb-3 text-xs font-semibold text-amber-950 space-y-1.5">
+        <div>
+          💡 <b>Đang chạy ở chế độ xem trước / tệp cục bộ:</b> Để điện thoại & iPad quét mã QR vào thẳng game, hãy dán đường link <b>GitHub Pages</b> (hoặc Netlify) của bạn vào ô dưới (trình duyệt sẽ tự lưu cho các lần sau):
+        </div>
+        <div class="flex flex-col sm:flex-row gap-1.5">
+          <input id="customBaseUrlInput" type="url" placeholder="VD: https://ten-cua-ban.github.io/tha-dieu-tri-tue/"
+            oninput="refreshHostQrCode()"
+            class="flex-1 bg-white border-2 border-amber-800 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-950 focus:outline-none" />
+          <button type="button" onclick="clearCustomBaseUrl()" class="bg-amber-800 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer">
+            Xóa link
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs font-extrabold uppercase text-amber-950 mb-1.5">Trạng thái kết nối các đội (Có thể kết hợp cả bấm trực tiếp & máy con):</div>
+        <div id="hostConnectedTeamsList" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- Render danh sách đội & trạng thái máy con -->
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="startGame()" class="bamboo-btn bamboo-btn-green w-full sm:w-auto px-6 py-2.5 rounded-xl text-base font-black">
+          🪁 BẮT ĐẦU HỘI THI NGAY
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Máy Con nhập mã phòng và chọn đội -->
+  <div id="clientJoinModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bamboo-board w-full max-w-md p-5">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-black text-amber-950">📱 Kết Nối Máy Con Vào Phòng</h3>
+        <button onclick="closeClientJoinModal()" class="bamboo-btn bamboo-btn-red px-2.5 py-1 rounded-lg text-xs font-black">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-amber-900 mb-1">1. Mã Phòng (4 ký tự trên màn hình giáo viên):</label>
+          <input id="clientRoomCodeInput" type="text" maxlength="6" placeholder="VD: K8M2"
+            oninput="onClientRoomCodeTyped()"
+            class="w-full bg-white border-2 border-amber-800 rounded-xl px-3 py-2 text-center text-xl font-black uppercase tracking-widest text-amber-950 focus:outline-none" />
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-extrabold text-amber-900">2. Chọn Đội Của Bạn:</label>
+            <span id="clientRoomSyncBadge" class="text-[11px] font-bold text-amber-800"></span>
+          </div>
+          <select id="clientTeamSelect" class="w-full bg-white border-2 border-amber-800 rounded-xl px-3 py-2.5 text-sm font-extrabold text-amber-950">
+            <option value="0">Đội 1 - Đội Đỏ (Diều Sáo Đỏ)</option>
+            <option value="1">Đội 2 - Đội Xanh Dương (Diều Trăng Khuyết)</option>
+            <option value="2">Đội 3 - Đội Vàng (Diều Bướm Vàng)</option>
+            <option value="3">Đội 4 - Đội Xanh Lá (Diều Phượng Hoàng)</option>
+            <option value="4">Đội 5 - Đội Tím (Diều Hoa Sen)</option>
+            <option value="5">Đội 6 - Đội Trắng (Diều Sóng Nước)</option>
+          </select>
+        </div>
+        <div id="clientJoinStatus" class="text-xs font-bold text-center text-amber-900 min-h-[18px]"></div>
+        <button id="clientJoinSubmitBtn" onclick="connectAsClient()" class="bamboo-btn bamboo-btn-green w-full py-2.5 rounded-xl text-base font-black">
+          🚀 VÀO ĐỘI THI ĐẤU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn hình Điều Khiển & Trả Lời Dành Riêng Cho Máy Con -->
+  <div id="clientControllerScreen" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-sky-400 via-amber-100 to-amber-200 flex flex-col justify-between p-3 sm:p-5">
+    <div id="clientHeaderBar" class="bamboo-board px-4 py-2.5 flex items-center justify-between">
+      <div>
+        <div class="text-[11px] font-extrabold uppercase opacity-80" id="clientRoomLabel">Phòng: ----</div>
+        <div class="text-base sm:text-lg font-black" id="clientTeamNameLabel">Đội Đỏ</div>
+      </div>
+      <div class="text-right">
+        <div class="text-lg font-black text-red-700" id="clientScoreLabel">0 điểm</div>
+        <div class="text-xs font-extrabold text-sky-800" id="clientAltitudeLabel">Độ cao: 10m</div>
+      </div>
+    </div>
+
+    <div id="clientBodyArea" class="flex-1 my-3 flex flex-col justify-center overflow-y-auto">
+      <div class="bamboo-board p-6 text-center my-auto">
+        <div class="text-4xl mb-2">🪁</div>
+        <h3 class="text-xl font-black text-amber-950">Đã Kết Nối Thành Công!</h3>
+        <p class="text-sm font-semibold text-amber-900 mt-1">Hãy nhìn lên màn hình chính và chờ giáo viên bấm "Bắt Đầu Hội Thi"...</p>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center">
+      <span class="text-xs font-bold text-amber-950">Chạm đáp án trên máy này để kéo dây diều!</span>
+      <button onclick="disconnectClient()" class="bamboo-btn bamboo-btn-red px-3 py-1.5 rounded-xl text-xs font-black">Thoát phòng</button>
+    </div>
+  </div>
+
+  <!-- ==================== 3. MODAL CÀI ĐẶT CÂU HỎI (KIỂU QUIZIZZ) ==================== -->
+  <div id="questionModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bamboo-board w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="flex flex-wrap justify-between items-center gap-2 px-4 py-3 bg-amber-900/15 border-b-2 border-amber-900/30">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📜</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-amber-950 leading-tight">Kho Đề & Cài Đặt Câu Hỏi</h2>
+            <p class="text-[11px] text-amber-900 font-semibold">Tự động lưu vào trình duyệt • Hỗ trợ JSON & CSV</p>
+          </div>
+        </div>
+        <button onclick="closeQuestionModal()" class="bamboo-btn bamboo-btn-red px-3.5 py-1.5 rounded-xl font-extrabold text-sm">
+          ✕ Đóng & Lưu
+        </button>
+      </div>
+
+      <!-- Thanh quản lý Bộ đề & Tùy chọn xáo trộn -->
+      <div class="px-4 py-2.5 bg-amber-50/80 border-b-2 border-amber-900/20 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="modalDeckSelect" onchange="onModalDeckChange()" class="bg-white border-2 border-amber-800 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-amber-950 max-w-[210px] sm:max-w-xs"></select>
+          <button onclick="createNewDeck()" class="bamboo-btn bamboo-btn-green px-2.5 py-1.5 rounded-lg text-xs font-extrabold">+ Bộ đề mới</button>
+          <button onclick="renameCurrentDeck()" class="bamboo-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold">✎ Đổi tên</button>
+          <button onclick="deleteCurrentDeck()" class="bamboo-btn bamboo-btn-red px-2.5 py-1.5 rounded-lg text-xs font-extrabold">🗑 Xóa</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5 bg-amber-200/80 border border-amber-800/40 px-2.5 py-1 rounded-lg cursor-pointer text-xs font-bold text-amber-950">
+            <input type="checkbox" id="shuffleOptionCheckbox" onchange="toggleShuffleOption()" class="w-4 h-4 accent-amber-700" />
+            <span>🔀 Đảo thứ tự câu & đáp án riêng từng đội</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Thanh công cụ Nhập/Xuất JSON & CSV + Thêm câu hỏi -->
+      <div class="px-4 py-2 bg-amber-100/70 border-b border-amber-900/20 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="openQuestionEditor(-1)" class="bamboo-btn bamboo-btn-blue px-3 py-1.5 rounded-lg text-xs font-extrabold">
+          ➕ Thêm Câu Hỏi Mới
+        </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="exportDeckJSON()" class="bg-white hover:bg-amber-50 border-2 border-amber-800 text-amber-950 px-2.5 py-1 rounded-lg text-xs font-bold">⬇ Xuất JSON</button>
+          <button onclick="exportDeckCSV()" class="bg-white hover:bg-amber-50 border-2 border-amber-800 text-amber-950 px-2.5 py-1 rounded-lg text-xs font-bold">⬇ Xuất CSV</button>
+          <label class="bg-white hover:bg-amber-50 border-2 border-amber-800 text-amber-950 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
+            ⬆ Nhập JSON/CSV
+            <input type="file" accept=".json,.csv" onchange="importDeckFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Danh sách câu hỏi trong bộ đề -->
+      <div id="modalQuestionsList" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+        <!-- Render danh sách câu hỏi -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Modal Thêm / Sửa 1 Câu Hỏi -->
+  <div id="questionFormModal" class="hidden fixed inset-0 z-[60] bg-black/70 flex items-center justify-center p-3">
+    <div class="bamboo-board w-full max-w-xl p-4 sm:p-5">
+      <h3 id="qFormTitle" class="text-lg font-black text-amber-950 mb-3">Thêm Câu Hỏi Trắc Nghiệm</h3>
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-extrabold text-amber-900 mb-1">Nội dung câu hỏi:</label>
+          <textarea id="qInputText" rows="2" class="w-full bg-white border-2 border-amber-800 rounded-xl p-2 text-sm font-semibold text-amber-950 focus:outline-none" placeholder="Nhập nội dung câu hỏi..."></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-red-700 mb-0.5">Đáp án A:</label>
+            <input id="qInputA" type="text" class="w-full bg-white border-2 border-amber-800 rounded-lg px-2.5 py-1.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-blue-700 mb-0.5">Đáp án B:</label>
+            <input id="qInputB" type="text" class="w-full bg-white border-2 border-amber-800 rounded-lg px-2.5 py-1.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-700 mb-0.5">Đáp án C:</label>
+            <input id="qInputC" type="text" class="w-full bg-white border-2 border-amber-800 rounded-lg px-2.5 py-1.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emerald-700 mb-0.5">Đáp án D:</label>
+            <input id="qInputD" type="text" class="w-full bg-white border-2 border-amber-800 rounded-lg px-2.5 py-1.5 text-sm font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-amber-900 mb-1">Chọn đáp án đúng:</label>
+          <div class="grid grid-cols-4 gap-2">
+            <label class="flex items-center justify-center gap-1.5 bg-white border-2 border-amber-800 rounded-lg py-1.5 font-extrabold text-sm cursor-pointer">
+              <input type="radio" name="correctOpt" value="0" checked class="accent-emerald-600" /> A
+            </label>
+            <label class="flex items-center justify-center gap-1.5 bg-white border-2 border-amber-800 rounded-lg py-1.5 font-extrabold text-sm cursor-pointer">
+              <input type="radio" name="correctOpt" value="1" class="accent-emerald-600" /> B
+            </label>
+            <label class="flex items-center justify-center gap-1.5 bg-white border-2 border-amber-800 rounded-lg py-1.5 font-extrabold text-sm cursor-pointer">
+              <input type="radio" name="correctOpt" value="2" class="accent-emerald-600" /> C
+            </label>
+            <label class="flex items-center justify-center gap-1.5 bg-white border-2 border-amber-800 rounded-lg py-1.5 font-extrabold text-sm cursor-pointer">
+              <input type="radio" name="correctOpt" value="3" class="accent-emerald-600" /> D
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-4">
+        <button onclick="closeQuestionFormModal()" class="bamboo-btn bamboo-btn-red px-4 py-1.5 rounded-xl text-sm font-extrabold">Hủy</button>
+        <button onclick="saveQuestionForm()" class="bamboo-btn bamboo-btn-green px-4 py-1.5 rounded-xl text-sm font-extrabold">Lưu Câu Hỏi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. MODAL TỔNG KẾT XẾP HẠNG & PHÁO GIẤY ==================== -->
+  <div id="podiumModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3">
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <div class="bamboo-board relative z-10 w-full max-w-2xl p-5 sm:p-6 text-center">
+      <div class="text-4xl mb-1">🏆🪁🎊</div>
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-amber-950">Bảng Vàng Hội Thi Thả Diều</h2>
+      <p class="text-xs sm:text-sm text-amber-900 font-semibold mb-4">Vinh danh các đội có cánh diều bay cao nhất bầu trời!</p>
+
+      <div id="podiumList" class="space-y-2 max-h-[52vh] overflow-y-auto px-1 mb-5 text-left">
+        <!-- Render bảng xếp hạng huy chương -->
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="restartSameMatch()" class="bamboo-btn bamboo-btn-green px-5 py-2.5 rounded-xl font-black text-sm sm:text-base">
+          🔄 Thi Đấu Lại
+        </button>
+        <button onclick="returnToHomeFromPodium()" class="bamboo-btn px-5 py-2.5 rounded-xl font-black text-sm sm:text-base">
+          🏠 Về Trang Chủ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. HỘP THÔNG BÁO & XÁC NHẬN TÙY CHỈNH ==================== -->
+  <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[80] pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+    <div id="toastContent" class="bamboo-board px-4 py-2 text-sm font-extrabold text-amber-950 shadow-xl"></div>
+  </div>
+
+  <div id="customDialogModal" class="hidden fixed inset-0 z-[75] bg-black/65 flex items-center justify-center p-4">
+    <div class="bamboo-board w-full max-w-md p-5">
+      <h3 id="dialogTitle" class="text-lg font-black text-amber-950 mb-1.5">Xác nhận</h3>
+      <p id="dialogMessage" class="text-sm text-amber-900 font-medium mb-3"></p>
+      <input id="dialogInput" type="text" class="hidden w-full bg-white border-2 border-amber-800 rounded-xl px-3 py-2 text-sm font-bold text-amber-950 mb-4 focus:outline-none" />
+      <div class="flex justify-end gap-2">
+        <button id="dialogCancelBtn" class="bamboo-btn bamboo-btn-red px-4 py-1.5 rounded-xl text-sm font-extrabold">Hủy</button>
+        <button id="dialogConfirmBtn" class="bamboo-btn bamboo-btn-green px-4 py-1.5 rounded-xl text-sm font-extrabold">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. CẤU HÌNH ĐỘI CHƠI & DỮ LIỆU CÂU HỎI MẶC ĐỊNH (TIÊU HÓA TINH BỘT)
+       ============================================================================ */
+    const TEAM_CONFIGS = [
+      {
+        id: 0,
+        defaultName: "Đội Đỏ",
+        kiteName: "Diều Sáo Đỏ",
+        color: "#dc2626",
+        lightColor: "#fee2e2",
+        borderColor: "#991b1b",
+        charType: "boy_baba_red"
+      },
+      {
+        id: 1,
+        defaultName: "Đội Xanh Dương",
+        kiteName: "Diều Trăng Khuyết",
+        color: "#2563eb",
+        lightColor: "#dbeafe",
+        borderColor: "#1e40af",
+        charType: "girl_tuthan_blue"
+      },
+      {
+        id: 2,
+        defaultName: "Đội Vàng",
+        kiteName: "Diều Bướm Vàng",
+        color: "#d97706",
+        lightColor: "#fef3c7",
+        borderColor: "#92400e",
+        charType: "boy_baba_yellow"
+      },
+      {
+        id: 3,
+        defaultName: "Đội Xanh Lá",
+        kiteName: "Diều Phượng Hoàng",
+        color: "#16a34a",
+        lightColor: "#dcfce7",
+        borderColor: "#166534",
+        charType: "girl_tuthan_green"
+      },
+      {
+        id: 4,
+        defaultName: "Đội Tím",
+        kiteName: "Diều Hoa Sen",
+        color: "#7c3aed",
+        lightColor: "#ede9fe",
+        borderColor: "#5b21b6",
+        charType: "girl_aodai_purple"
+      },
+      {
+        id: 5,
+        defaultName: "Đội Trắng",
+        kiteName: "Diều Sóng Nước",
+        color: "#475569",
+        lightColor: "#f1f5f9",
+        borderColor: "#1e293b",
+        charType: "boy_aodai_blackwhite"
+      }
+    ];
+
+    const DEFAULT_DECKS = [
+      {
+        id: "deck_tinh_bot_default",
+        name: "Quá Trình Tiêu Hóa Tinh Bột Ở Người",
+        questions: [
+          {
+            q: "Quá trình tiêu hóa thức ăn chứa tinh bột ở người bắt đầu diễn ra tại cơ quan nào?",
+            options: ["Khoang miệng", "Dạ dày", "Ruột non", "Thực quản"],
+            answer: 0
+          },
+          {
+            q: "Enzyme nào trong nước bọt xúc tác thủy phân một phần tinh bột ngay tại khoang miệng?",
+            options: ["Pepsin", "Alpha-amylase", "Lipase", "Maltase"],
+            answer: 1
+          },
+          {
+            q: "Dưới tác dụng của enzyme alpha-amylase trong nước bọt, tinh bột bị thủy phân thành các phân tử nhỏ hơn nào?",
+            options: [
+              "Maltose, maltotriose và dextrin",
+              "Chỉ tạo thành glucose tự do",
+              "Các acid amin và chuỗi peptide",
+              "Glycerol và các acid béo"
+            ],
+            answer: 0
+          },
+          {
+            q: "Thức ăn từ khoang miệng được đẩy xuống dạ dày nhờ cơ chế nào của thực quản?",
+            options: [
+              "Sự khuếch tán thụ động",
+              "Sự co bóp theo nhu động của thực quản",
+              "Áp lực thẩm thấu của dịch vị",
+              "Sự hút chân không từ ruột non"
+            ],
+            answer: 1
+          },
+          {
+            q: "Vì sao quá trình tiêu hóa tinh bột hầu như ngừng lại khi thức ăn xuống tới dạ dày?",
+            options: [
+              "Dạ dày không co bóp nhào trộn thức ăn",
+              "Tinh bột đã được phân giải hoàn toàn ở miệng",
+              "Môi trường acid ở dạ dày làm enzyme amylase nước bọt dần bị bất hoạt",
+              "Dạ dày hấp thụ hết tinh bột vào máu"
+            ],
+            answer: 2
+          },
+          {
+            q: "Khi thức ăn chuyển xuống ruột non, cơ quan nào tiết ra enzyme amylase để tiếp tục phân giải tinh bột?",
+            options: ["Tuyến nước bọt", "Tuyến tụy", "Túi mật", "Ruột già"],
+            answer: 1
+          },
+          {
+            q: "Enzyme maltase nằm ở bề mặt tế bào niêm mạc ruột non có vai trò gì?",
+            options: [
+              "Phân giải maltose thành glucose",
+              "Chuyển hóa glucose thành glycogen",
+              "Bất hoạt dịch acid từ dạ dày",
+              "Phân giải lipid thành acid béo"
+            ],
+            answer: 0
+          },
+          {
+            q: "Sau khi được hấp thụ qua thành ruột non vào máu, glucose theo mạch máu nào để về gan?",
+            options: ["Động mạch chủ", "Tĩnh mạch cửa", "Tĩnh mạch phổi", "Động mạch vành"],
+            answer: 1
+          },
+          {
+            q: "Tại tế bào, glucose tham gia quá trình hô hấp tế bào nhằm mục đích chính gì?",
+            options: [
+              "Giải phóng năng lượng, một phần tích lũy dưới dạng ATP cho hoạt động sống",
+              "Tạo ra enzyme amylase dự trữ",
+              "Chuyển hóa trực tiếp thành tinh bột",
+              "Làm giảm môi trường acid của máu"
+            ],
+            answer: 0
+          },
+          {
+            q: "Khi cơ thể dư thừa glucose, lượng glucose này được chuyển hóa và dự trữ như thế nào?",
+            options: [
+              "Chuyển thành glycogen ở gan và cơ; nếu tiếp tục dư thừa sẽ chuyển thành lipid ở mô mỡ",
+              "Đào thải toàn bộ ra ngoài qua tuyến mồ hôi",
+              "Chuyển ngược lại thành maltose và dextrin ở ruột non",
+              "Dự trữ trực tiếp dưới dạng tinh bột trong dạ dày"
+            ],
+            answer: 0
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "tha_dieu_tri_tue_v1";
+    const CUSTOM_HOST_URL_KEY = "tha_dieu_custom_host_url_v1";
+
+    let appState = {
+      decks: [],
+      selectedDeckId: "deck_tinh_bot_default",
+      teamCount: 4,
+      teamNames: TEAM_CONFIGS.map(t => t.defaultName),
+      shufflePerTeam: true
+    };
+
+    /* ============================================================================
+       2. HỆ THỐNG LƯU TRỮ LOCALSTORAGE & HỘP THOẠI TÙY CHỈNH
+       ============================================================================ */
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+            appState.decks = parsed.decks;
+          } else {
+            appState.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+          }
+          if (parsed.selectedDeckId && appState.decks.some(d => d.id === parsed.selectedDeckId)) {
+            appState.selectedDeckId = parsed.selectedDeckId;
+          } else {
+            appState.selectedDeckId = appState.decks[0].id;
+          }
+          if (parsed.teamCount >= 1 && parsed.teamCount <= 6) {
+            appState.teamCount = parsed.teamCount;
+          }
+          if (Array.isArray(parsed.teamNames) && parsed.teamNames.length === 6) {
+            appState.teamNames = parsed.teamNames;
+          }
+          if (typeof parsed.shufflePerTeam === "boolean") {
+            appState.shufflePerTeam = parsed.shufflePerTeam;
+          }
+        } else {
+          appState.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+        }
+      } catch (err) {
+        console.warn("Không thể đọc localStorage:", err);
+        appState.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn("Không thể lưu localStorage:", err);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      const content = document.getElementById("toastContent");
+      content.textContent = msg;
+      box.classList.remove("opacity-0", "translate-y-3");
+      box.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0", "translate-y-3");
+        box.classList.remove("opacity-100", "translate-y-0");
+      }, 2600);
+    }
+
+    function showCustomDialog({ title, message, showInput = false, defaultValue = "", onConfirm }) {
+      const modal = document.getElementById("customDialogModal");
+      document.getElementById("dialogTitle").textContent = title;
+      document.getElementById("dialogMessage").textContent = message;
+      const inputEl = document.getElementById("dialogInput");
+      if (showInput) {
+        inputEl.classList.remove("hidden");
+        inputEl.value = defaultValue;
+      } else {
+        inputEl.classList.add("hidden");
+      }
+      modal.classList.remove("hidden");
+      if (showInput) setTimeout(() => inputEl.focus(), 50);
+
+      const close = () => modal.classList.add("hidden");
+      document.getElementById("dialogCancelBtn").onclick = close;
+      document.getElementById("dialogConfirmBtn").onclick = () => {
+        const val = inputEl.value;
+        close();
+        if (onConfirm) onConfirm(val);
+      };
+    }
+
+    /* ============================================================================
+       3. HỆ THỐNG ÂM THANH WEB AUDIO API (SÁO TRÚC NGŨ CUNG + HIỆU ỨNG)
+       ============================================================================ */
+    const SoundEngine = {
+      ctx: null,
+      isPlaying: false,
+      masterGain: null,
+      fluteTimer: null,
+      windNode: null,
+      noteIndex: 0,
+      pentatonicNotes: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33],
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.25;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+
+      start() {
+        this.init();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.updateSoundButtons();
+        this.startWindAmbience();
+        this.scheduleFluteMelody();
+      },
+
+      stop() {
+        this.isPlaying = false;
+        this.updateSoundButtons();
+        clearTimeout(this.fluteTimer);
+        if (this.windNode) {
+          try { this.windNode.stop(); } catch (e) {}
+          this.windNode = null;
+        }
+      },
+
+      toggle() {
+        if (this.isPlaying) this.stop();
+        else this.start();
+      },
+
+      updateSoundButtons() {
+        const icon = this.isPlaying ? "🔊" : "🔇";
+        const text = this.isPlaying ? "Sáo Trúc: Bật" : "Sáo Trúc: Tắt";
+        const hIcon = document.getElementById("homeSoundIcon");
+        const hText = document.getElementById("homeSoundText");
+        const gIcon = document.getElementById("gameSoundIcon");
+        if (hIcon) hIcon.textContent = icon;
+        if (hText) hText.textContent = text;
+        if (gIcon) gIcon.textContent = icon;
+      },
+
+      startWindAmbience() {
+        if (!this.ctx || !this.isPlaying) return;
+        const bufferSize = this.ctx.sampleRate * 3;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 420;
+        filter.Q.value = 2.5;
+
+        const windGain = this.ctx.createGain();
+        windGain.gain.value = 0.04;
+
+        noise.connect(filter);
+        filter.connect(windGain);
+        windGain.connect(this.masterGain);
+        noise.start();
+        this.windNode = noise;
+      },
+
+      playBambooFluteNote(freq, duration) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq * 0.985, now);
+        osc1.frequency.exponentialRampToValueAtTime(freq, now + 0.08);
+        osc2.frequency.setValueAtTime(freq * 0.985, now);
+        osc2.frequency.exponentialRampToValueAtTime(freq, now + 0.08);
+
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        lfo.frequency.value = 5.2;
+        lfoGain.gain.value = 4.5;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc1.frequency);
+        lfoGain.connect(osc2.frequency);
+
+        const lpFilter = this.ctx.createBiquadFilter();
+        lpFilter.type = "lowpass";
+        lpFilter.frequency.value = 1650;
+
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(0.22, now + 0.14);
+        env.gain.setValueAtTime(0.18, now + duration - 0.25);
+        env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        const osc2Gain = this.ctx.createGain();
+        osc2Gain.gain.value = 0.28;
+
+        osc1.connect(lpFilter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(lpFilter);
+        lpFilter.connect(env);
+        env.connect(this.masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        lfo.start(now);
+
+        osc1.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
+        lfo.stop(now + duration + 0.05);
+      },
+
+      scheduleFluteMelody() {
+        if (!this.isPlaying) return;
+        const pattern = [0, 1, 2, 4, 5, 4, 2, 1, 2, 3, 2, 0];
+        const idx = pattern[this.noteIndex % pattern.length];
+        const freq = this.pentatonicNotes[idx];
+        const dur = (this.noteIndex % 4 === 3) ? 1.35 : 0.75;
+        this.playBambooFluteNote(freq, dur);
+        this.noteIndex++;
+        this.fluteTimer = setTimeout(() => this.scheduleFluteMelody(), dur * 920);
+      },
+
+      playCorrect() {
+        this.init();
+        if (!this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + i * 0.065);
+          gain.gain.setValueAtTime(0.001, now + i * 0.065);
+          gain.gain.linearRampToValueAtTime(0.25, now + i * 0.065 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + i * 0.065);
+          osc.stop(now + i * 0.065 + 0.3);
+        });
+      },
+
+      playWrong() {
+        this.init();
+        if (!this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.25);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      },
+
+      playVictory() {
+        this.init();
+        if (!this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 880, 1046.5];
+        const times = [0, 0.12, 0.24, 0.38, 0.56, 0.72];
+        fanfare.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + times[i]);
+          gain.gain.setValueAtTime(0.28, now + times[i]);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + times[i] + 0.45);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + times[i]);
+          osc.stop(now + times[i] + 0.5);
+        });
+      }
+    };
+
+    function toggleAudio() {
+      SoundEngine.toggle();
+    }
+
+    let firstTouchHandled = false;
+    window.addEventListener("pointerdown", () => {
+      if (!firstTouchHandled) {
+        firstTouchHandled = true;
+        SoundEngine.start();
+      }
+    }, { once: true });
+
+    /* ============================================================================
+       4. RENDER GIAO DIỆN TRANG CHỦ & MODAL CÀI ĐẶT CÂU HỎI
+       ============================================================================ */
+    function renderHomeUI() {
+      const deckSel = document.getElementById("deckSelectHome");
+      deckSel.innerHTML = appState.decks.map(d =>
+        `<option value="${d.id}" ${d.id === appState.selectedDeckId ? "selected" : ""}>${escapeHtml(d.name)} (${d.questions.length} câu)</option>`
+      ).join("");
+      deckSel.onchange = (e) => {
+        appState.selectedDeckId = e.target.value;
+        saveAppState();
+      };
+
+      const countBox = document.getElementById("teamCountSelector");
+      countBox.innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+        const active = appState.teamCount === n;
+        return `<button type="button" onclick="setTeamCount(${n})"
+          class="py-1.5 rounded-lg font-black text-sm border-2 transition ${active
+            ? "bg-amber-700 text-white border-amber-950 shadow-inner"
+            : "bg-white text-amber-950 border-amber-800/50 hover:bg-amber-100"}">
+          ${n} Đội
+        </button>`;
+      }).join("");
+
+      const inputsGrid = document.getElementById("teamInputsGrid");
+      inputsGrid.innerHTML = TEAM_CONFIGS.slice(0, appState.teamCount).map((cfg, idx) => `
+        <div class="flex items-center gap-1.5 bg-white border-2 rounded-xl px-2 py-1.5" style="border-color:${cfg.color}">
+          <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/40" style="background:${cfg.color}"></span>
+          <div class="flex-1 min-w-0">
+            <input type="text" maxlength="18" value="${escapeHtml(appState.teamNames[idx])}"
+              onchange="updateTeamName(${idx}, this.value)"
+              class="w-full text-xs sm:text-sm font-extrabold text-amber-950 bg-transparent focus:outline-none truncate" />
+            <div class="text-[10px] font-semibold text-amber-800/80 truncate">${cfg.kiteName}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setTeamCount(n) {
+      appState.teamCount = n;
+      saveAppState();
+      renderHomeUI();
+      if (NetworkManager.mode === "host") {
+        renderHostConnectedTeams();
+      }
+    }
+
+    function updateTeamName(idx, val) {
+      const trimmed = val.trim() || TEAM_CONFIGS[idx].defaultName;
+      appState.teamNames[idx] = trimmed;
+      saveAppState();
+      if (NetworkManager.mode === "host") {
+        renderHostConnectedTeams();
+      }
+    }
+
+    /* --- Modal Quản lý câu hỏi --- */
+    let editingQuestionIndex = -1;
+
+    function openQuestionModal() {
+      document.getElementById("questionModal").classList.remove("hidden");
+      document.getElementById("shuffleOptionCheckbox").checked = appState.shufflePerTeam;
+      renderModalDecks();
+      renderModalQuestions();
+    }
+
+    function closeQuestionModal() {
+      document.getElementById("questionModal").classList.add("hidden");
+      renderHomeUI();
+    }
+
+    function renderModalDecks() {
+      const sel = document.getElementById("modalDeckSelect");
+      sel.innerHTML = appState.decks.map(d =>
+        `<option value="${d.id}" ${d.id === appState.selectedDeckId ? "selected" : ""}>${escapeHtml(d.name)}</option>`
+      ).join("");
+    }
+
+    function onModalDeckChange() {
+      appState.selectedDeckId = document.getElementById("modalDeckSelect").value;
+      saveAppState();
+      renderModalQuestions();
+    }
+
+    function toggleShuffleOption() {
+      appState.shufflePerTeam = document.getElementById("shuffleOptionCheckbox").checked;
+      saveAppState();
+    }
+
+    function getCurrentDeck() {
+      return appState.decks.find(d => d.id === appState.selectedDeckId) || appState.decks[0];
+    }
+
+    function renderModalQuestions() {
+      const deck = getCurrentDeck();
+      const container = document.getElementById("modalQuestionsList");
+      if (!deck || deck.questions.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-amber-900 font-bold">Bộ đề này chưa có câu hỏi nào. Hãy bấm "➕ Thêm Câu Hỏi Mới"!</div>`;
+        return;
+      }
+      const labels = ["A", "B", "C", "D"];
+      container.innerHTML = deck.questions.map((item, idx) => `
+        <div class="bg-white/95 border-2 border-amber-900/30 rounded-xl p-3 shadow-xs">
+          <div class="flex justify-between items-start gap-2 mb-2">
+            <div class="font-extrabold text-sm text-amber-950">
+              <span class="inline-block bg-amber-800 text-white text-xs px-2 py-0.5 rounded-md mr-1.5">Câu ${idx + 1}</span>
+              ${escapeHtml(item.q)}
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="openQuestionEditor(${idx})" class="bg-amber-100 hover:bg-amber-200 border border-amber-800 px-2 py-1 rounded-lg text-xs font-bold">Sửa</button>
+              <button onclick="deleteQuestion(${idx})" class="bg-red-100 hover:bg-red-200 border border-red-800 text-red-800 px-2 py-1 rounded-lg text-xs font-bold">Xóa</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+            ${item.options.map((opt, oIdx) => `
+              <div class="px-2.5 py-1.5 rounded-lg border font-semibold ${oIdx === item.answer
+                ? "bg-emerald-100 border-emerald-600 text-emerald-950 font-extrabold"
+                : "bg-amber-50/60 border-amber-900/20 text-amber-900"}">
+                <span class="font-black mr-1">${labels[oIdx]}.</span> ${escapeHtml(opt)}
+                ${oIdx === item.answer ? " ✓" : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function createNewDeck() {
+      showCustomDialog({
+        title: "Tạo Bộ Đề Mới",
+        message: "Nhập tên cho bộ đề câu hỏi mới:",
+        showInput: true,
+        defaultValue: "Bộ đề hội thi mới",
+        onConfirm: (name) => {
+          const cleanName = name.trim();
+          if (!cleanName) return;
+          const newDeck = {
+            id: "deck_" + Date.now(),
+            name: cleanName,
+            questions: [
+              {
+                q: "Ví dụ: Thủ đô của nước Việt Nam là thành phố nào?",
+                options: ["Hà Nội", "Huế", "Đà Nẵng", "Cần Thơ"],
+                answer: 0
+              }
+            ]
+          };
+          appState.decks.push(newDeck);
+          appState.selectedDeckId = newDeck.id;
+          saveAppState();
+          renderModalDecks();
+          renderModalQuestions();
+          showToast("Đã tạo bộ đề mới!");
+        }
+      });
+    }
+
+    function renameCurrentDeck() {
+      const deck = getCurrentDeck();
+      showCustomDialog({
+        title: "Đổi Tên Bộ Đề",
+        message: "Nhập tên mới cho bộ đề:",
+        showInput: true,
+        defaultValue: deck.name,
+        onConfirm: (name) => {
+          if (name.trim()) {
+            deck.name = name.trim();
+            saveAppState();
+            renderModalDecks();
+            showToast("Đã đổi tên bộ đề!");
+          }
+        }
+      });
+    }
+
+    function deleteCurrentDeck() {
+      if (appState.decks.length <= 1) {
+        showToast("Cần giữ lại ít nhất 1 bộ đề!");
+        return;
+      }
+      const deck = getCurrentDeck();
+      showCustomDialog({
+        title: "Xóa Bộ Đề",
+        message: `Bạn có chắc muốn xóa bộ đề "${deck.name}" không?`,
+        onConfirm: () => {
+          appState.decks = appState.decks.filter(d => d.id !== deck.id);
+          appState.selectedDeckId = appState.decks[0].id;
+          saveAppState();
+          renderModalDecks();
+          renderModalQuestions();
+          showToast("Đã xóa bộ đề!");
+        }
+      });
+    }
+
+    function openQuestionEditor(idx) {
+      editingQuestionIndex = idx;
+      const deck = getCurrentDeck();
+      const modal = document.getElementById("questionFormModal");
+      if (idx >= 0) {
+        const item = deck.questions[idx];
+        document.getElementById("qFormTitle").textContent = `Chỉnh Sửa Câu Hỏi #${idx + 1}`;
+        document.getElementById("qInputText").value = item.q;
+        document.getElementById("qInputA").value = item.options[0];
+        document.getElementById("qInputB").value = item.options[1];
+        document.getElementById("qInputC").value = item.options[2];
+        document.getElementById("qInputD").value = item.options[3];
+        document.querySelectorAll('input[name="correctOpt"]')[item.answer].checked = true;
+      } else {
+        document.getElementById("qFormTitle").textContent = "Thêm Câu Hỏi Mới";
+        document.getElementById("qInputText").value = "";
+        document.getElementById("qInputA").value = "";
+        document.getElementById("qInputB").value = "";
+        document.getElementById("qInputC").value = "";
+        document.getElementById("qInputD").value = "";
+        document.querySelectorAll('input[name="correctOpt"]')[0].checked = true;
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeQuestionFormModal() {
+      document.getElementById("questionFormModal").classList.add("hidden");
+    }
+
+    function saveQuestionForm() {
+      const q = document.getElementById("qInputText").value.trim();
+      const opts = [
+        document.getElementById("qInputA").value.trim(),
+        document.getElementById("qInputB").value.trim(),
+        document.getElementById("qInputC").value.trim(),
+        document.getElementById("qInputD").value.trim()
+      ];
+      if (!q || opts.some(o => !o)) {
+        showToast("Vui lòng nhập đầy đủ câu hỏi và 4 đáp án!");
+        return;
+      }
+      const checkedRadio = document.querySelector('input[name="correctOpt"]:checked');
+      const answer = checkedRadio ? parseInt(checkedRadio.value, 10) : 0;
+
+      const deck = getCurrentDeck();
+      const newObj = { q, options: opts, answer };
+      if (editingQuestionIndex >= 0) {
+        deck.questions[editingQuestionIndex] = newObj;
+      } else {
+        deck.questions.push(newObj);
+      }
+      saveAppState();
+      closeQuestionFormModal();
+      renderModalQuestions();
+      showToast("Đã lưu câu hỏi!");
+    }
+
+    function deleteQuestion(idx) {
+      const deck = getCurrentDeck();
+      if (deck.questions.length <= 1) {
+        showToast("Bộ đề phải có ít nhất 1 câu hỏi!");
+        return;
+      }
+      deck.questions.splice(idx, 1);
+      saveAppState();
+      renderModalQuestions();
+      showToast("Đã xóa câu hỏi!");
+    }
+
+    /* --- Xuất / Nhập JSON & CSV --- */
+    function exportDeckJSON() {
+      const deck = getCurrentDeck();
+      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: "application/json" });
+      downloadBlob(blob, `${deck.name}.json`);
+    }
+
+    function exportDeckCSV() {
+      const deck = getCurrentDeck();
+      const rows = [["CauHoi", "DapAnA", "DapAnB", "DapAnC", "DapAnD", "DapAnDung(A/B/C/D)"]];
+      const letters = ["A", "B", "C", "D"];
+      deck.questions.forEach(item => {
+        rows.push([
+          item.q,
+          item.options[0],
+          item.options[1],
+          item.options[2],
+          item.options[3],
+          letters[item.answer]
+        ].map(cell => `"${String(cell).replace(/"/g, '""')}"`));
+      });
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      downloadBlob(blob, `${deck.name}.csv`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importDeckFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const parsed = JSON.parse(text);
+            if (!parsed.questions || !Array.isArray(parsed.questions)) throw new Error("Sai cấu trúc JSON");
+            const importedDeck = {
+              id: "deck_" + Date.now(),
+              name: parsed.name || file.name.replace(/\.json$/i, ""),
+              questions: parsed.questions.map(q => ({
+                q: String(q.q || ""),
+                options: Array.isArray(q.options) && q.options.length === 4 ? q.options.map(String) : ["A", "B", "C", "D"],
+                answer: (q.answer >= 0 && q.answer <= 3) ? q.answer : 0
+              }))
+            };
+            appState.decks.push(importedDeck);
+            appState.selectedDeckId = importedDeck.id;
+          } else {
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            const questions = [];
+            const letterMap = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+            for (let i = 1; i < lines.length; i++) {
+              const cols = parseCSVLine(lines[i]);
+              if (cols.length >= 6) {
+                const ansKey = cols[5].trim().toUpperCase();
+                questions.push({
+                  q: cols[0],
+                  options: [cols[1], cols[2], cols[3], cols[4]],
+                  answer: letterMap[ansKey] !== undefined ? letterMap[ansKey] : 0
+                });
+              }
+            }
+            if (questions.length === 0) throw new Error("Không đọc được câu hỏi từ CSV");
+            const importedDeck = {
+              id: "deck_" + Date.now(),
+              name: file.name.replace(/\.csv$/i, ""),
+              questions
+            };
+            appState.decks.push(importedDeck);
+            appState.selectedDeckId = importedDeck.id;
+          }
+          saveAppState();
+          renderModalDecks();
+          renderModalQuestions();
+          showToast("Nhập bộ đề thành công!");
+        } catch (err) {
+          showToast("Lỗi nhập file: " + err.message);
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result;
+    }
+
+    /* ============================================================================
+       5. ĐỒ HỌA VECTOR SVG CAO CẤP: 6 NHÂN VẬT RIG XƯƠNG KHỚP & 6 CÁNH DIỀU CỔ TRUYỀN
+       ============================================================================ */
+    function buildCharacterRigSVG(teamIndex, xPos, yPos) {
+      const cfg = TEAM_CONFIGS[teamIndex];
+      const strokeAttr = `stroke="#2c1810" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
+
+      let outfitTorso = "";
+      let outfitLegs = "";
+      let headAccessory = "";
+      let hairStyle = "";
+
+      if (cfg.charType === "boy_baba_red" || cfg.charType === "boy_baba_yellow") {
+        const mainC = cfg.charType === "boy_baba_red" ? "#dc2626" : "#eab308";
+        const darkC = cfg.charType === "boy_baba_red" ? "#991b1b" : "#b45309";
+        outfitLegs = `
+          <path d="M-11,0 L-13,26 L-3,26 L-1,4 L1,4 L3,26 L13,26 L11,0 Z" fill="#1e293b" ${strokeAttr} />
+          <ellipse cx="-8" cy="27" rx="6" ry="3" fill="#78350f" ${strokeAttr} />
+          <ellipse cx="8" cy="27" rx="6" ry="3" fill="#78350f" ${strokeAttr} />
+        `;
+        outfitTorso = `
+          <path d="M-16,-34 Q0,-38 16,-34 L19,4 Q0,8 -19,4 Z" fill="${mainC}" ${strokeAttr} />
+          <path d="M0,-34 L0,5" stroke="#2c1810" stroke-width="1.6" />
+          <circle cx="0" cy="-24" r="1.5" fill="#fef08a" />
+          <circle cx="0" cy="-14" r="1.5" fill="#fef08a" />
+          <circle cx="0" cy="-4" r="1.5" fill="#fef08a" />
+          <path d="M-16,-34 Q-12,-15 -19,4 L-12,4 Q-8,-15 -10,-34 Z" fill="${darkC}" opacity="0.35" />
+        `;
+        headAccessory = `
+          <path d="M-15,-19 Q0,-26 15,-19 L14,-11 Q0,-16 -14,-11 Z" fill="${mainC}" ${strokeAttr} />
+          <path d="M-14,-15 Q0,-20 14,-15" fill="none" stroke="#fef08a" stroke-width="1.5" />
+        `;
+      } else if (cfg.charType === "girl_tuthan_blue" || cfg.charType === "girl_tuthan_green") {
+        const mainC = cfg.charType === "girl_tuthan_blue" ? "#2563eb" : "#16a34a";
+        const yemC = cfg.charType === "girl_tuthan_blue" ? "#f43f5e" : "#facc15";
+        outfitLegs = `
+          <path d="M-13,0 L-16,27 L16,27 L13,0 Z" fill="#1e1b4b" ${strokeAttr} />
+          <ellipse cx="-7" cy="28" rx="5.5" ry="2.8" fill="#92400e" ${strokeAttr} />
+          <ellipse cx="7" cy="28" rx="5.5" ry="2.8" fill="#92400e" ${strokeAttr} />
+        `;
+        outfitTorso = `
+          <path d="M-15,-34 L15,-34 L19,12 L-19,12 Z" fill="${mainC}" ${strokeAttr} />
+          <path d="M-8,-34 L8,-34 L6,-8 L-6,-8 Z" fill="${yemC}" ${strokeAttr} />
+          <path d="M-16,-8 Q0,-3 16,-8 L15,-2 Q0,3 -15,-2 Z" fill="#f472b6" ${strokeAttr} />
+        `;
+        hairStyle = `
+          <path d="M-14,-12 Q-18,2 -14,10" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round" />
+          <path d="M14,-12 Q18,2 14,10" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round" />
+        `;
+        headAccessory = `
+          <path d="M-26,-16 L0,-33 L26,-16 Q0,-11 -26,-16 Z" fill="url(#nonLaGrad)" ${strokeAttr} />
+          <path d="M-14,-16 Q-8,-4 0,-2 Q8,-4 14,-16" fill="none" stroke="#ec4899" stroke-width="1.5" />
+        `;
+      } else if (cfg.charType === "girl_aodai_purple") {
+        outfitLegs = `
+          <path d="M-11,0 L-13,27 L-2,27 L0,4 L2,27 L13,27 L11,0 Z" fill="#ffffff" ${strokeAttr} />
+          <ellipse cx="-7" cy="28" rx="5.5" ry="2.8" fill="#7c3aed" ${strokeAttr} />
+          <ellipse cx="7" cy="28" rx="5.5" ry="2.8" fill="#7c3aed" ${strokeAttr} />
+        `;
+        outfitTorso = `
+          <path d="M-14,-34 Q0,-37 14,-34 L17,15 Q0,18 -17,15 Z" fill="#7c3aed" ${strokeAttr} />
+          <path d="M-12,-34 Q0,-29 12,-34" fill="none" stroke="#f5d0fe" stroke-width="2" />
+          <path d="M-14,-34 Q-10,-10 -17,15 L-11,15 Q-6,-10 -8,-34 Z" fill="#4c1d95" opacity="0.35" />
+        `;
+        hairStyle = `
+          <path d="M-13,-14 Q-17,6 -12,16" fill="none" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M13,-14 Q17,6 12,16" fill="none" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round" />
+        `;
+        headAccessory = `
+          <circle cx="12" cy="-19" r="4" fill="#f472b6" stroke="#2c1810" stroke-width="1.4" />
+        `;
+      } else {
+        outfitLegs = `
+          <path d="M-11,0 L-13,27 L-2,27 L0,4 L2,27 L13,27 L11,0 Z" fill="#f8fafc" ${strokeAttr} />
+          <ellipse cx="-7" cy="28" rx="5.5" ry="2.8" fill="#1e293b" ${strokeAttr} />
+          <ellipse cx="7" cy="28" rx="5.5" ry="2.8" fill="#1e293b" ${strokeAttr} />
+        `;
+        outfitTorso = `
+          <path d="M-15,-34 Q0,-37 15,-34 L18,14 Q0,17 -18,14 Z" fill="#1e293b" ${strokeAttr} />
+          <path d="M-11,-34 L3,-22 L3,14" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+          <circle cx="3" cy="-22" r="1.6" fill="#facc15" />
+          <circle cx="3" cy="-12" r="1.6" fill="#facc15" />
+        `;
+        headAccessory = `
+          <path d="M-14,-19 Q0,-25 14,-19 L13,-12 Q0,-16 -13,-12 Z" fill="#1e293b" ${strokeAttr} />
+          <path d="M-13,-15 Q0,-19 13,-15" fill="none" stroke="#e2e8f0" stroke-width="1.4" />
+        `;
+      }
+
+      const sleeveColor =
+        cfg.charType === "boy_baba_red" ? "#dc2626" :
+        cfg.charType === "boy_baba_yellow" ? "#eab308" :
+        cfg.charType === "girl_tuthan_blue" ? "#2563eb" :
+        cfg.charType === "girl_tuthan_green" ? "#16a34a" :
+        cfg.charType === "girl_aodai_purple" ? "#7c3aed" : "#1e293b";
+
+      return `
+        <g id="charRoot_${teamIndex}" transform="translate(${xPos}, ${yPos})" filter="url(#charShadow)">
+          <ellipse cx="0" cy="28" rx="18" ry="5" fill="#1a380a" opacity="0.45" />
+          <g id="charLegs_${teamIndex}">
+            ${outfitLegs}
+          </g>
+          <g id="charTorso_${teamIndex}">
+            ${outfitTorso}
+            <g id="charLeftArm_${teamIndex}" transform="translate(-14, -29)">
+              <path d="M0,0 Q-12,8 -18,16" fill="none" stroke="${sleeveColor}" stroke-width="7" stroke-linecap="round" />
+              <path d="M0,0 Q-12,8 -18,16" fill="none" stroke="#2c1810" stroke-width="2" stroke-linecap="round" />
+              <circle cx="-19" cy="17" r="4" fill="url(#skinGrad)" ${strokeAttr} />
+            </g>
+            <g id="charHead_${teamIndex}" transform="translate(0, -35)">
+              ${hairStyle}
+              <circle cx="0" cy="-11" r="13.5" fill="url(#skinGrad)" ${strokeAttr} />
+              <path d="M-13,-14 Q-6,-24 6,-23 Q13,-21 13,-14 Q5,-18 -4,-17 Q-9,-18 -13,-14 Z" fill="#1c1917" />
+              <g id="charEyes_${teamIndex}">
+                <circle cx="-4.5" cy="-11" r="1.9" fill="#1c1917" />
+                <circle cx="5.5" cy="-11" r="1.9" fill="#1c1917" />
+                <circle cx="-4" cy="-11.6" r="0.7" fill="#ffffff" />
+                <circle cx="6" cy="-11.6" r="0.7" fill="#ffffff" />
+              </g>
+              <circle cx="-8" cy="-7.5" r="2.2" fill="#fb7185" opacity="0.55" />
+              <circle cx="8.5" cy="-7.5" r="2.2" fill="#fb7185" opacity="0.55" />
+              <path d="M-2.5,-6.5 Q1,-3.5 4.5,-6.5" fill="none" stroke="#2c1810" stroke-width="1.6" stroke-linecap="round" />
+              ${headAccessory}
+            </g>
+            <g id="charRightArm_${teamIndex}" transform="translate(14, -29)">
+              <path d="M0,0 Q12,-4 20,-10" fill="none" stroke="${sleeveColor}" stroke-width="7" stroke-linecap="round" />
+              <path d="M0,0 Q12,-4 20,-10" fill="none" stroke="#2c1810" stroke-width="2" stroke-linecap="round" />
+              <g transform="translate(21, -11) rotate(-22)">
+                <rect x="-5" y="-9" width="10" height="18" rx="2.5" fill="#d97706" ${strokeAttr} />
+                <line x1="-5" y1="-4" x2="5" y2="-4" stroke="#fef3c7" stroke-width="2.5" />
+                <line x1="-5" y1="0" x2="5" y2="0" stroke="#fef3c7" stroke-width="2.5" />
+                <line x1="-5" y1="4" x2="5" y2="4" stroke="#fef3c7" stroke-width="2.5" />
+              </g>
+              <circle cx="20" cy="-10" r="4" fill="url(#skinGrad)" ${strokeAttr} />
+            </g>
+          </g>
+          <g transform="translate(0, 44)">
+            <rect x="-44" y="-10" width="88" height="17" rx="8.5" fill="${cfg.color}" stroke="#2c1810" stroke-width="1.6" />
+            <text id="charLabel_${teamIndex}" x="0" y="2" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">
+              ${escapeHtml(appState.teamNames[teamIndex])}
+            </text>
+          </g>
+        </g>
+      `;
+    }
+
+    function buildKiteSVG(teamIndex) {
+      const cfg = TEAM_CONFIGS[teamIndex];
+      const strokeAttr = `stroke="#2c1810" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
+      let kiteArt = "";
+
+      if (teamIndex === 0) {
+        kiteArt = `
+          <path d="M0,-36 C24,-18 38,6 40,28 C20,20 8,24 0,42 C-8,24 -20,20 -40,28 C-38,6 -24,-18 0,-36 Z" fill="#ef4444" ${strokeAttr} />
+          <path d="M0,-36 C12,-14 16,10 0,42 C-16,10 -12,-14 0,-36 Z" fill="#facc15" ${strokeAttr} />
+          <rect x="-15" y="-40" width="30" height="7" rx="3" fill="#d97706" ${strokeAttr} />
+          <path d="M0,42 Q-8,62 4,80" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M-24,26 Q-32,46 -22,64" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M24,26 Q32,46 22,64" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" />
+        `;
+      } else if (teamIndex === 1) {
+        kiteArt = `
+          <path d="M-34,-26 Q0,-4 34,-26 Q24,24 0,36 Q-24,24 -34,-26 Z" fill="#2563eb" ${strokeAttr} />
+          <path d="M-24,-18 Q0,2 24,-18 Q16,12 0,20 Q-16,12 -24,-18 Z" fill="#93c5fd" />
+          <circle cx="0" cy="-2" r="7" fill="#fef08a" ${strokeAttr} />
+          <path d="M-14,28 Q-18,52 -10,72" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+          <path d="M14,28 Q18,52 10,72" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+        `;
+      } else if (teamIndex === 2) {
+        kiteArt = `
+          <path d="M0,-14 C-22,-38 -46,-26 -38,2 C-44,18 -26,34 -4,20 L0,26 L4,20 C26,34 44,18 38,2 C46,-26 22,-38 0,-14 Z" fill="#f59e0b" ${strokeAttr} />
+          <circle cx="-20" cy="-10" r="7" fill="#fef08a" stroke="#2c1810" stroke-width="1.5" />
+          <circle cx="20" cy="-10" r="7" fill="#fef08a" stroke="#2c1810" stroke-width="1.5" />
+          <ellipse cx="0" cy="4" rx="4" ry="22" fill="#78350f" ${strokeAttr} />
+          <path d="M-2,-18 Q-10,-32 -16,-30 M2,-18 Q10,-32 16,-30" fill="none" stroke="#2c1810" stroke-width="1.8" stroke-linecap="round" />
+        `;
+      } else if (teamIndex === 3) {
+        kiteArt = `
+          <path d="M0,-38 L14,-14 L42,-16 L20,6 L30,30 L0,18 L-30,30 L-20,6 L-42,-16 L-14,-14 Z" fill="#16a34a" ${strokeAttr} />
+          <path d="M0,-26 L10,-8 L26,-8 L12,6 L0,24 L-12,6 L-26,-8 L-10,-8 Z" fill="#86efac" />
+          <circle cx="0" cy="-12" r="5" fill="#facc15" stroke="#2c1810" stroke-width="1.5" />
+          <path d="M-10,24 Q-16,52 -6,78 M0,20 Q0,54 4,84 M10,24 Q16,52 8,78" fill="none" stroke="#22c55e" stroke-width="2.8" stroke-linecap="round" />
+        `;
+      } else if (teamIndex === 4) {
+        kiteArt = `
+          <path d="M0,-36 C16,-18 20,8 0,30 C-20,8 -16,-18 0,-36 Z" fill="#9333ea" ${strokeAttr} />
+          <path d="M-10,-16 C-32,-20 -42,4 -16,24 L0,30 Z" fill="#c084fc" ${strokeAttr} />
+          <path d="M10,-16 C32,-20 42,4 16,24 L0,30 Z" fill="#c084fc" ${strokeAttr} />
+          <circle cx="0" cy="2" r="6" fill="#fde047" stroke="#2c1810" stroke-width="1.5" />
+          <path d="M0,30 Q-6,54 4,76" fill="none" stroke="#e879f9" stroke-width="3" stroke-linecap="round" />
+        `;
+      } else {
+        kiteArt = `
+          <path d="M0,-36 L34,0 L0,36 L-34,0 Z" fill="#f8fafc" ${strokeAttr} />
+          <path d="M-22,0 Q-11,-12 0,0 T22,0" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M-16,11 Q-8,2 0,11 T16,11" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M0,36 Q-8,58 6,80" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+        `;
+      }
+
+      return `
+        <g id="kiteGroup_${teamIndex}" filter="url(#kiteShadow)">
+          <g id="kiteVisual_${teamIndex}">
+            ${kiteArt}
+          </g>
+          <g transform="translate(0, -48)">
+            <rect x="-46" y="-12" width="92" height="19" rx="9.5" fill="rgba(255,253,245,0.94)" stroke="${cfg.color}" stroke-width="2" />
+            <text id="kiteBadgeText_${teamIndex}" x="0" y="1" text-anchor="middle" fill="#2c1810" font-size="9.5" font-weight="900">
+              0đ • 10m
+            </text>
+          </g>
+        </g>
+      `;
+    }
+
+    /* ============================================================================
+       5B. HỆ THỐNG KẾT NỐI ĐA THIẾT BỊ (WEBRTC PEERJS + HTTPS RELAY + BROADCASTCHANNEL)
+       ============================================================================ */
+    const NetworkManager = {
+      mode: "none", // "none" | "host" | "client"
+      transport: "none",
+      peer: null,
+      channel: null,
+      roomCode: "",
+      hostConnections: {},
+      teamReadyStates: {},
+      clientConn: null,
+      clientTeamIdx: 0,
+      clientId: "cli_" + Math.random().toString(36).slice(2, 9),
+      retryTimer: null,
+      heartbeatTimer: null,
+      eventSource: null,
+      httpPollTimer: null,
+      seenRelayIds: new Set(),
+      peerConn: null,
+      joinConfirmed: false,
+      isConnecting: false,
+      processedMsgIds: new Set(),
+
+      generateCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let res = "";
+        for (let i = 0; i < 4; i++) {
+          res += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return res;
+      },
+
+      canUseWebSocket() {
+        try {
+          return typeof WebSocket !== "undefined" && typeof Peer !== "undefined";
+        } catch (e) {
+          return false;
+        }
+      },
+
+      getPeerConfig() {
+        return {
+          debug: 0,
+          config: {
+            iceServers: [
+              { urls: "stun:stun.l.google.com:19302" },
+              { urls: "stun:stun1.l.google.com:19302" },
+              { urls: "stun:stun2.l.google.com:19302" },
+              { urls: "stun:global.stun.twilio.com:3478" },
+              {
+                urls: "turn:openrelay.metered.ca:80",
+                username: "openrelayproject",
+                credential: "openrelayproject"
+              },
+              {
+                urls: "turn:openrelay.metered.ca:443",
+                username: "openrelayproject",
+                credential: "openrelayproject"
+              },
+              {
+                urls: "turn:openrelay.metered.ca:443?transport=tcp",
+                username: "openrelayproject",
+                credential: "openrelayproject"
+              }
+            ]
+          }
+        };
+      },
+
+      registerTeamConnection(teamIdx, connObj) {
+        if (!Array.isArray(this.hostConnections[teamIdx])) {
+          this.hostConnections[teamIdx] = [];
+        }
+        this.hostConnections[teamIdx] = this.hostConnections[teamIdx].filter(
+          c => c.open && c.id !== connObj.id
+        );
+        this.hostConnections[teamIdx].push(connObj);
+      },
+
+      hasActiveTeamConnection(teamIdx) {
+        const list = this.hostConnections[teamIdx];
+        if (!Array.isArray(list)) return false;
+        this.hostConnections[teamIdx] = list.filter(c => c.open);
+        return this.hostConnections[teamIdx].length > 0;
+      },
+
+      cleanup() {
+        clearInterval(this.retryTimer);
+        clearInterval(this.heartbeatTimer);
+        clearInterval(this.httpPollTimer);
+        clearTimeout(clientSyncFallbackTimer);
+        clearTimeout(clientTransitionTimer);
+        if (this.eventSource) {
+          try { this.eventSource.close(); } catch (e) {}
+          this.eventSource = null;
+        }
+        if (this.channel) {
+          try { this.channel.close(); } catch (e) {}
+          this.channel = null;
+        }
+        if (this.peer) {
+          try { this.peer.destroy(); } catch (e) {}
+          this.peer = null;
+        }
+        this.peerConn = null;
+        this.clientConn = null;
+        this.hostConnections = {};
+        this.joinConfirmed = false;
+        this.isConnecting = false;
+      },
+
+      buildHostSnapshot() {
+        const code = this.roomCode;
+        const teamsSnapshot = {};
+        if (typeof gameState !== "undefined" && gameState.isRunning && Array.isArray(gameState.teams)) {
+          gameState.teams.forEach((t, idx) => {
+            const qObj = t.questions[t.qIndex];
+            teamsSnapshot[idx] = {
+              qIndex: t.qIndex,
+              totalQ: t.questions.length,
+              question: qObj ? { q: qObj.q, options: qObj.options } : null,
+              score: t.score,
+              altitude: t.altitude,
+              finished: t.finished
+            };
+          });
+        }
+        return {
+          type: "ROOM_HEARTBEAT",
+          roomCode: code,
+          teamCount: appState.teamCount,
+          teamNames: appState.teamNames.slice(0, appState.teamCount),
+          gameActive: typeof gameState !== "undefined" && gameState.isRunning,
+          teamsSnapshot
+        };
+      },
+
+      startHost(onStatusChange) {
+        NetworkManager.teamReadyStates = {};
+        this.cleanup();
+        this.mode = "host";
+        this.roomCode = this.generateCode();
+        this.hostConnections = {};
+        this.processedMsgIds.clear();
+        this.seenRelayIds.clear();
+        const code = this.roomCode;
+
+        // Kênh 1: BroadcastChannel (tab cùng trình duyệt)
+        try {
+          this.channel = new BroadcastChannel("thadieu_room_" + code);
+          this.channel.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg && msg._sender === "client") {
+              this.handleHostIncomingRelay(code, msg.clientId, msg.payload);
+            }
+          };
+        } catch (e) {}
+
+        // Kênh 2: HTTPS Relay (ntfy.sh) chạy song song cho mạng trường học chặn WebRTC
+        this.startHttpRelay(code, true);
+
+        const broadcastHeartbeat = () => {
+          const hb = this.buildHostSnapshot();
+          try {
+            if (this.channel) this.channel.postMessage({ _sender: "host", payload: hb });
+          } catch (e) {}
+          Object.values(this.hostConnections).forEach(list => {
+            if (!Array.isArray(list)) return;
+            list.forEach(c => {
+              if (c.open && c.type === "peerjs") {
+                try { c.send(hb); } catch (e) {}
+              }
+            });
+          });
+          this.publishHttpMessage(code, { _sender: "host", payload: hb });
+        };
+
+        broadcastHeartbeat();
+        this.heartbeatTimer = setInterval(broadcastHeartbeat, 1000);
+        // Kênh 3: WebRTC PeerJS trực tiếp (STUN + TURN Relay tốc độ cao)
+        if (this.canUseWebSocket()) {
+          try {
+            this.peer = new Peer("thadieu-host-" + code, this.getPeerConfig());
+            this.peer.on("open", () => {
+              this.transport = "peerjs";
+              if (onStatusChange) {
+                onStatusChange(`🟢 Phòng ${code} đang mở trực tuyến! Quét QR hoặc nhập mã để vào đội.`);
+              }
+            });
+            this.peer.on("connection", (conn) => {
+              const connId = "peer_" + Math.random().toString(36).slice(2, 8);
+              let boundTeamIdx = null;
+              conn.on("open", () => {
+                try { conn.send(this.buildHostSnapshot()); } catch (e) {}
+              });
+              conn.on("data", (data) => {
+                if (!data || !data.type) return;
+                if (typeof data.teamIdx === "number") {
+                  boundTeamIdx = data.teamIdx;
+                  this.registerTeamConnection(boundTeamIdx, {
+                    id: connId,
+                    open: true,
+                    type: "peerjs",
+                    send: (payload) => {
+                      if (conn.open) conn.send(payload);
+                    }
+                  });
+                }
+                onHostReceiveData(data, (reply) => {
+                  if (conn.open) {
+                    try { conn.send(reply); } catch (e) {}
+                  }
+                });
+              });
+              conn.on("close", () => {
+                if (boundTeamIdx !== null && Array.isArray(this.hostConnections[boundTeamIdx])) {
+                  this.hostConnections[boundTeamIdx] = this.hostConnections[boundTeamIdx].filter(c => c.id !== connId);
+                  renderHostConnectedTeams();
+                }
+              });
+            });
+            this.peer.on("error", () => {
+              this.transport = "http";
+              if (onStatusChange) {
+                onStatusChange(`🟢 Phòng ${code} sẵn sàng qua kênh đồng bộ HTTPS!`);
+              }
+            });
+          } catch (e) {
+            this.transport = "http";
+            if (onStatusChange) onStatusChange(`🟢 Phòng ${code} sẵn sàng!`);
+          }
+        } else {
+          this.transport = "http";
+          if (onStatusChange) onStatusChange(`🟢 Phòng ${code} sẵn sàng!`);
+        }
+
+        return code;
+      },
+
+      handleHostIncomingRelay(code, clientId, data) {
+        if (!data || !data.type) return;
+        const sendBack = (payload) => {
+          const tagged = Object.assign({}, payload);
+          if (typeof data.teamIdx === "number") tagged.targetTeamIdx = data.teamIdx;
+          try {
+            if (this.channel) this.channel.postMessage({ _sender: "host", targetClientId: clientId, payload: tagged });
+          } catch (e) {}
+          this.publishHttpMessage(code, { _sender: "host", targetClientId: clientId, payload: tagged });
+        };
+
+        if (typeof data.teamIdx === "number" && data.teamIdx >= 0 && data.teamIdx < appState.teamCount) {
+          this.registerTeamConnection(data.teamIdx, {
+            id: "relay_" + clientId,
+            open: true,
+            type: "relay",
+            send: sendBack
+          });
+        }
+        onHostReceiveData(data, sendBack);
+      },
+
+      sendToTeam(teamIdx, payload) {
+        const tagged = Object.assign({}, payload, { targetTeamIdx: teamIdx });
+        const list = this.hostConnections[teamIdx];
+        if (Array.isArray(list)) {
+          list.forEach(c => {
+            if (c.open) {
+              try {
+                c.send(tagged);
+              } catch (e) {}
+            }
+          });
+        }
+        // Luôn gửi song song qua kênh dự phòng để đảm bảo không bao giờ mất gói chuyển câu
+        if (this.roomCode) {
+          try {
+            if (this.channel) this.channel.postMessage({ _sender: "host", payload: tagged });
+          } catch (e) {}
+          this.publishHttpMessage(this.roomCode, { _sender: "host", payload: tagged });
+        }
+      },
+
+      broadcastGameOver(ranking) {
+        const payload = { type: "GAME_OVER", ranking };
+        Object.keys(this.hostConnections).forEach(k => {
+          this.sendToTeam(Number(k), payload);
+        });
+        if (this.roomCode) {
+          try {
+            if (this.channel) this.channel.postMessage({ _sender: "host", payload });
+          } catch (e) {}
+          this.publishHttpMessage(this.roomCode, { _sender: "host", payload });
+        }
+      },
+
+      startHttpRelay(code, isHost) {
+        if (!code || code.length < 4) return;
+        if (this.eventSource) {
+          try { this.eventSource.close(); } catch (e) {}
+          this.eventSource = null;
+        }
+        clearInterval(this.httpPollTimer);
+
+        const topic = "thadieu_v5_" + code.toLowerCase();
+        const processOuter = (outer) => {
+          if (!outer || !outer.message) return;
+          if (outer.id) {
+            if (this.seenRelayIds.has(outer.id)) return;
+            this.seenRelayIds.add(outer.id);
+            if (this.seenRelayIds.size > 600) {
+              const first = this.seenRelayIds.values().next().value;
+              this.seenRelayIds.delete(first);
+            }
+          }
+          const msg = JSON.parse(outer.message);
+          if (isHost && msg._sender === "client") {
+            this.handleHostIncomingRelay(code, msg.clientId, msg.payload);
+          } else if (!isHost && msg._sender === "host") {
+            if (!msg.targetClientId || msg.targetClientId === this.clientId) {
+              handleClientReceiveData(msg.payload);
+            }
+          }
+        };
+
+        const startPollingLoop = () => {
+          if (this.httpPollTimer) return;
+          this.httpPollTimer = setInterval(async () => {
+            try {
+              const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=60s`);
+              if (!res.ok) return;
+              const text = await res.text();
+              text.split("\n").forEach(line => {
+                if (!line.trim()) return;
+                try { processOuter(JSON.parse(line)); } catch (e) {}
+              });
+            } catch (e) {}
+          }, 500);
+        };
+
+        try {
+          const es = new EventSource(`https://ntfy.sh/${topic}/sse?since=60s`);
+          this.eventSource = es;
+          es.onmessage = (ev) => {
+            try { processOuter(JSON.parse(ev.data)); } catch (err) {}
+          };
+          es.onerror = () => {
+            startPollingLoop();
+          };
+        } catch (e) {
+          startPollingLoop();
+        }
+      },
+
+      publishHttpMessage(code, envelope) {
+        if (!code || code.length < 4) return;
+        const topic = "thadieu_v5_" + code.toLowerCase();
+        fetch(`https://ntfy.sh/${topic}`, {
+          method: "POST",
+          body: JSON.stringify(envelope)
+        }).catch(() => {});
+      },
+
+      probeRoomAsClient(code) {
+        const cleanCode = code.trim().toUpperCase();
+        if (cleanCode.length < 4) return;
+        if (this.mode === "client" && this.roomCode === cleanCode && (this.eventSource || this.peer)) {
+          return;
+        }
+        this.cleanup();
+        this.mode = "client";
+        this.roomCode = cleanCode;
+        this.seenRelayIds.clear();
+
+        try {
+          this.channel = new BroadcastChannel("thadieu_room_" + cleanCode);
+          this.channel.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg && msg._sender === "host") {
+              if (!msg.targetClientId || msg.targetClientId === this.clientId) {
+                handleClientReceiveData(msg.payload);
+              }
+            }
+          };
+        } catch (e) {}
+
+        this.startHttpRelay(cleanCode, false);
+
+        if (this.canUseWebSocket()) {
+          try {
+            this.peer = new Peer(this.getPeerConfig());
+            this.peer.on("open", () => {
+              const conn = this.peer.connect("thadieu-host-" + cleanCode, {
+                reliable: true,
+                serialization: "json"
+              });
+              this.peerConn = conn;
+              conn.on("open", () => {
+                this.transport = "peerjs";
+                const syncBadge = document.getElementById("clientRoomSyncBadge");
+                if (syncBadge) syncBadge.textContent = "🟢 Đã thấy phòng";
+                if (this.isConnecting && !this.joinConfirmed) {
+                  this.sendToHost({ type: "JOIN_TEAM", teamIdx: this.clientTeamIdx });
+                } else if (this.joinConfirmed) {
+                  this.sendToHost({ type: "REQUEST_STATE", teamIdx: this.clientTeamIdx });
+                }
+              });
+              conn.on("data", (data) => {
+                handleClientReceiveData(data);
+              });
+            });
+          } catch (e) {}
+        }
+      },
+
+      joinAsClient(code, teamIdx, onStatusChange) {
+        const cleanCode = code.toUpperCase();
+        this.probeRoomAsClient(cleanCode);
+        this.clientTeamIdx = teamIdx;
+        this.joinConfirmed = false;
+        this.isConnecting = true;
+
+        this.sendToHost({ type: "JOIN_TEAM", teamIdx: this.clientTeamIdx });
+        clearInterval(this.retryTimer);
+        let tries = 0;
+        this.retryTimer = setInterval(() => {
+          if (this.joinConfirmed || !this.isConnecting) {
+            clearInterval(this.retryTimer);
+            return;
+          }
+          tries++;
+          if (onStatusChange) {
+            onStatusChange(`⏳ Đang chờ máy chủ xác nhận vào đội (lần ${tries})...`);
+          }
+          this.sendToHost({ type: "JOIN_TEAM", teamIdx: this.clientTeamIdx });
+        }, 1600);
+      },
+
+      sendToHost(payload) {
+        if (!this.roomCode) return;
+        const enriched = Object.assign({ teamIdx: this.clientTeamIdx }, payload);
+        if (this.peerConn && this.peerConn.open) {
+          try {
+            this.peerConn.send(enriched);
+          } catch (e) {}
+        }
+        try {
+          if (this.channel) {
+            this.channel.postMessage({ _sender: "client", clientId: this.clientId, payload: enriched });
+          }
+        } catch (e) {}
+        this.publishHttpMessage(this.roomCode, { _sender: "client", clientId: this.clientId, payload: enriched });
+      },
+
+      getShareableRoomUrl() {
+        const customInput = document.getElementById("customBaseUrlInput");
+        const rawCustom = customInput ? customInput.value.trim() : "";
+        if (rawCustom && /^https?:\/\//i.test(rawCustom)) {
+          try {
+            localStorage.setItem(CUSTOM_HOST_URL_KEY, rawCustom);
+            const u = new URL(rawCustom);
+            u.searchParams.set("room", this.roomCode);
+            return u.toString();
+          } catch (e) {}
+        }
+        const href = window.location.href;
+        if (/^https?:\/\//i.test(href) && !href.includes("srcdoc")) {
+          try {
+            const u = new URL(href);
+            u.searchParams.set("room", this.roomCode);
+            return u.toString();
+          } catch (e) {}
+        }
+        return "";
+      }
+    };
+
+    /* ============================================================================
+       6. XỬ LÝ MỞ PHÒNG MÁY CHỦ, MÃ QR CHUẨN GITHUB PAGES & GIAO DIỆN MÁY CON
+       ============================================================================ */
+    function refreshHostQrCode() {
+      const code = NetworkManager.roomCode;
+      if (!code) return;
+      const qrBox = document.getElementById("hostQrBox");
+      const qrCanvas = document.getElementById("hostQrCanvas");
+      const previewEl = document.getElementById("qrLinkPreview");
+      const shareUrl = NetworkManager.getShareableRoomUrl();
+
+      if (previewEl) {
+        previewEl.textContent = shareUrl
+          ? shareUrl
+          : `Mã phòng: ${code} (Dán link GitHub Pages ở dưới để tạo QR quét trực tiếp)`;
+      }
+
+      if (qrBox && qrCanvas && typeof QRCode !== "undefined") {
+        qrBox.classList.remove("hidden");
+        qrCanvas.innerHTML = "";
+        const qrTarget = shareUrl || code;
+        new QRCode(qrCanvas, {
+          text: qrTarget,
+          width: 144,
+          height: 144,
+          colorDark: "#2c1810",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    function clearCustomBaseUrl() {
+      localStorage.removeItem(CUSTOM_HOST_URL_KEY);
+      const customInput = document.getElementById("customBaseUrlInput");
+      if (customInput) customInput.value = "";
+      refreshHostQrCode();
+      showToast("Đã xóa đường link lưu tạm.");
+    }
+
+    function openRoomHostModal() {
+      document.getElementById("hostRoomModal").classList.remove("hidden");
+      const savedCustomUrl = localStorage.getItem(CUSTOM_HOST_URL_KEY) || "";
+      const customInput = document.getElementById("customBaseUrlInput");
+      if (customInput && savedCustomUrl) {
+        customInput.value = savedCustomUrl;
+      }
+
+      const code = NetworkManager.startHost((statusText) => {
+        const stEl = document.getElementById("hostNetworkStatus");
+        if (stEl) stEl.textContent = statusText;
+      });
+      document.getElementById("hostRoomCodeDisplay").textContent = code;
+      renderHostConnectedTeams();
+      refreshHostQrCode();
+
+      const hintBox = document.getElementById("sandboxShareHint");
+      const href = window.location.href;
+      if (!/^https?:\/\//i.test(href) || href.includes("srcdoc")) {
+        if (hintBox) hintBox.classList.remove("hidden");
+      } else {
+        if (hintBox) hintBox.classList.add("hidden");
+      }
+    }
+
+    function reopenHostRoomModal() {
+      if (NetworkManager.mode === "host" && NetworkManager.roomCode) {
+        document.getElementById("hostRoomModal").classList.remove("hidden");
+        renderHostConnectedTeams();
+        refreshHostQrCode();
+      }
+    }
+
+    function closeHostRoomModal() {
+      document.getElementById("hostRoomModal").classList.add("hidden");
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyRoomLink() {
+      const shareUrl = NetworkManager.getShareableRoomUrl();
+      if (shareUrl) {
+        copyTextFallback(shareUrl);
+        showToast("✅ Đã sao chép đường link mời phòng!");
+      } else {
+        copyTextFallback(NetworkManager.roomCode);
+        showToast("⚠️ Chưa có link web https:// — Đã tạm sao chép mã phòng: " + NetworkManager.roomCode);
+      }
+    }
+
+    function renderHostConnectedTeams() {
+      const box = document.getElementById("hostConnectedTeamsList");
+      if (!box) return;
+
+      box.innerHTML = TEAM_CONFIGS
+        .slice(0, appState.teamCount)
+        .map((cfg, idx) => {
+
+          const connected =
+          NetworkManager.hasActiveTeamConnection(idx);
+
+          const ready =
+            NetworkManager.teamReadyStates &&
+            NetworkManager.teamReadyStates[idx] === true;
+
+          return `
+            <div class="bg-white border-2 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5" style="border-color:${cfg.color}">
+
+               <div class="min-w-0">
+                <div class="text-xs font-black text-amber-950 truncate">${escapeHtml(appState.teamNames[idx])}</div>
+
+                <div class="text-[10px] font-bold ${
+                  connected
+                    ? (ready
+                        ? "text-emerald-700"
+                        : "text-amber-600")
+                    : "text-amber-800/70"
+                }">
+
+                  ${
+                    connected
+                      ? (ready
+                          ? "🟢 Đã kết nối • ✅ Ready"
+                          : "🟢 Đã kết nối • ⏳ Chưa Ready")
+                      : "⚪ Chờ máy con / Bấm trực tiếp"
+                  }
+
+                </div>
+              </div>
+
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${
+                connected
+                  ? (ready
+                      ? "bg-emerald-500 animate-pulse"
+                      : "bg-yellow-400 animate-pulse")
+                  : "bg-stone-300"
+              }"></span>
+
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function updateClientTeamDropdown(names) {
+      const sel = document.getElementById("clientTeamSelect");
+      if (!sel || !Array.isArray(names) || names.length === 0) return;
+      const prevVal = sel.value || "0";
+      sel.innerHTML = names.map((n, i) => {
+        const kiteLabel = TEAM_CONFIGS[i] ? ` (${TEAM_CONFIGS[i].kiteName})` : "";
+        return `<option value="${i}">Đội ${i + 1} - ${escapeHtml(n)}${kiteLabel}</option>`;
+      }).join("");
+      if (Number(prevVal) < names.length) {
+        sel.value = prevVal;
+      } else {
+        sel.value = "0";
+      }
+    }
+
+    function onClientRoomCodeTyped() {
+      const input = document.getElementById("clientRoomCodeInput");
+      if (!input) return;
+      const code = input.value.trim().toUpperCase();
+      if (code.length >= 4) {
+        const syncBadge = document.getElementById("clientRoomSyncBadge");
+        if (syncBadge) syncBadge.textContent = "⏳ Đang dò phòng...";
+        NetworkManager.probeRoomAsClient(code);
+      }
+    }
+
+    function openClientJoinModal(prefillCode = "") {
+      document.getElementById("clientJoinModal").classList.remove("hidden");
+      const input = document.getElementById("clientRoomCodeInput");
+      document.getElementById("clientJoinStatus").textContent = "";
+      const syncBadge = document.getElementById("clientRoomSyncBadge");
+      if (syncBadge) syncBadge.textContent = "";
+      if (prefillCode) {
+        input.value = prefillCode.toUpperCase();
+        onClientRoomCodeTyped();
+      }
+    }
+
+    function closeClientJoinModal() {
+      NetworkManager.isConnecting = false;
+      clearInterval(NetworkManager.retryTimer);
+      document.getElementById("clientJoinModal").classList.add("hidden");
+    }
+
+    function connectAsClient() {
+      const code = document.getElementById("clientRoomCodeInput").value.trim().toUpperCase();
+      if (!code || code.length < 4) {
+        showToast("Vui lòng nhập đúng mã phòng 4 ký tự!");
+        return;
+      }
+      const teamIdx = parseInt(document.getElementById("clientTeamSelect").value, 10) || 0;
+      const statusEl = document.getElementById("clientJoinStatus");
+      statusEl.textContent = `⏳ Đang kết nối tới phòng ${code}...`;
+
+      NetworkManager.joinAsClient(code, teamIdx, (st) => {
+        statusEl.textContent = st;
+      });
+    }
+
+    function disconnectClient() {
+      NetworkManager.cleanup();
+      NetworkManager.mode = "none";
+      document.getElementById("clientControllerScreen").classList.add("hidden");
+    }
+
+    function onHostReceiveData(data, replyFn) {
+      if (!data || !data.type) return;
+      if (data.type === "JOIN_TEAM") {
+        const tIdx = Number(data.teamIdx);
+        if (isNaN(tIdx) || tIdx < 0 || tIdx >= appState.teamCount) {
+          if (replyFn) replyFn({ type: "JOIN_REJECTED", reason: `Phòng chỉ mở ${appState.teamCount} đội!` });
+          return;
+        }
+        const cfg = TEAM_CONFIGS[tIdx];
+        renderHostConnectedTeams();
+        const acceptPayload = {
+          type: "JOIN_ACCEPTED",
+          targetTeamIdx: tIdx,
+          teamIdx: tIdx,
+          teamName: appState.teamNames[tIdx],
+          color: cfg.color
+        };
+        if (replyFn) replyFn(acceptPayload);
+        NetworkManager.sendToTeam(tIdx, acceptPayload);
+
+        if (gameState.isRunning && gameState.teams[tIdx]) {
+          sendTeamQuestionToClient(tIdx);
+        }
+      } else if (data.type === "REQUEST_STATE") {
+        const tIdx = Number(data.teamIdx);
+        if (gameState.isRunning && gameState.teams[tIdx]) {
+          sendTeamQuestionToClient(tIdx);
+        }
+      } else if (data.type === "SUBMIT_ANSWER") {
+        const tIdx = Number(data.teamIdx);
+        const optIdx = Number(data.optionIdx);
+        if (data.msgId) {
+          if (NetworkManager.processedMsgIds.has(data.msgId)) return;
+          NetworkManager.processedMsgIds.add(data.msgId);
+        }
+        if (gameState.isRunning && gameState.teams[tIdx]) {
+          const team = gameState.teams[tIdx];
+          if (typeof data.qIndex === "number" && data.qIndex !== team.qIndex) {
+            sendTeamQuestionToClient(tIdx);
+            return;
+          }
+          handleTeamAnswer(tIdx, optIdx, true);
+        }
+      } else if(data.type === "TEAM_READY"){
+    	NetworkManager.teamReadyStates[data.teamIdx] = true;
+    	renderHostConnectedTeams();
+      }
+    }
+
+    function sendReadySignal() {
+      NetworkManager.sendToHost({
+        type: "TEAM_READY",
+        teamIdx: NetworkManager.clientTeamIdx
+      });
+
+      showToast("✅ Đã báo sẵn sàng!");
+    }
+
+    function sendTeamQuestionToClient(teamIdx) {
+      const team = gameState.teams[teamIdx];
+      if (!team) return;
+      if (team.finished) {
+        NetworkManager.sendToTeam(teamIdx, {
+          type: "TEAM_FINISHED",
+          targetTeamIdx: teamIdx,
+          score: team.score,
+          altitude: team.altitude
+        });
+        return;
+      }
+      const qObj = team.questions[team.qIndex];
+      if (!qObj) return;
+      NetworkManager.sendToTeam(teamIdx, {
+        type: "QUESTION_UPDATE",
+        targetTeamIdx: teamIdx,
+        qIndex: team.qIndex,
+        totalQ: team.questions.length,
+        question: { q: qObj.q, options: qObj.options },
+        score: team.score,
+        altitude: team.altitude
+      });
+    }
+
+    let clientCurrentQIndex = -1;
+    let clientAnswerLocked = false;
+    let clientSyncFallbackTimer = null;
+    let clientTransitionTimer = null;
+
+    function handleClientReceiveData(data) {
+      if (!data || !data.type) return;
+      const myIdx = NetworkManager.clientTeamIdx;
+      if (typeof data.targetTeamIdx === "number" && data.targetTeamIdx !== myIdx) return;
+
+      if (data.type === "ROOM_HEARTBEAT") {
+        const syncBadge = document.getElementById("clientRoomSyncBadge");
+        if (syncBadge) syncBadge.textContent = `🟢 Phòng mở ${data.teamCount} đội`;
+        if (Array.isArray(data.teamNames) && data.teamNames.length > 0 && !NetworkManager.joinConfirmed && !NetworkManager.isConnecting) {
+          updateClientTeamDropdown(data.teamNames);
+          const statusEl = document.getElementById("clientJoinStatus");
+          if (statusEl && !statusEl.textContent) {
+            statusEl.textContent = `🟢 Đã tìm thấy phòng ${data.roomCode}! Hãy chọn đội của bạn rồi bấm "Vào đội thi đấu".`;
+          }
+        }
+        if (NetworkManager.joinConfirmed && data.gameActive && data.teamsSnapshot && data.teamsSnapshot[myIdx]) {
+          const snap = data.teamsSnapshot[myIdx];
+          if (snap.finished) {
+            handleClientReceiveData(Object.assign({ type: "TEAM_FINISHED", targetTeamIdx: myIdx }, snap));
+          } else if (!clientAnswerLocked && snap.qIndex !== clientCurrentQIndex) {
+            handleClientReceiveData(Object.assign({ type: "QUESTION_UPDATE", targetTeamIdx: myIdx }, snap));
+          }
+        }
+      } else if (data.type === "JOIN_REJECTED") {
+        NetworkManager.isConnecting = false;
+        clearInterval(NetworkManager.retryTimer);
+        document.getElementById("clientJoinStatus").textContent = "❌ " + (data.reason || "Không thể vào đội!");
+      } else if (data.type === "JOIN_ACCEPTED") {
+        NetworkManager.joinConfirmed = true;
+        NetworkManager.isConnecting = false;
+        clearInterval(NetworkManager.retryTimer);
+        document.getElementById("clientJoinModal").classList.add("hidden");
+        document.getElementById("clientControllerScreen").classList.remove("hidden");
+        document.getElementById("clientRoomLabel").textContent = "Phòng: " + NetworkManager.roomCode;
+        document.getElementById("clientTeamNameLabel").textContent = data.teamName;
+        document.getElementById("clientTeamNameLabel").style.color = data.color;
+        NetworkManager.sendToHost({ type: "REQUEST_STATE", teamIdx: myIdx });
+      } else if (data.type === "QUESTION_UPDATE") {
+        clearTimeout(clientTransitionTimer);
+        clearTimeout(clientSyncFallbackTimer);
+        clientAnswerLocked = false;
+        clientCurrentQIndex = data.qIndex;
+        if (typeof data.score === "number") document.getElementById("clientScoreLabel").textContent = data.score + " điểm";
+        if (typeof data.altitude === "number") document.getElementById("clientAltitudeLabel").textContent = "Độ cao: " + data.altitude + "m";
+        const q = data.question;
+        if (!q) return;
+        const letters = ["A", "B", "C", "D"];
+        const btnStyles = [
+          "bg-red-600 text-white",
+          "bg-blue-600 text-white",
+          "bg-amber-600 text-white",
+          "bg-emerald-600 text-white"
+        ];
+        document.getElementById("clientBodyArea").innerHTML = `
+          <div class="bamboo-board p-4 my-auto">
+            <div class="text-xs font-black text-amber-800 uppercase mb-1">Câu ${data.qIndex + 1} / ${data.totalQ}</div>
+            <div class="text-base sm:text-lg font-extrabold text-amber-950 mb-3 leading-snug">${escapeHtml(q.q)}</div>
+            <div class="space-y-2">
+              ${q.options.map((opt, idx) => `
+                <button onclick="submitClientAnswer(${idx})"
+                  class="w-full text-left bg-white hover:bg-amber-50 active:scale-98 border-2 border-amber-900/40 rounded-xl p-3 flex items-center gap-2.5 shadow-xs cursor-pointer">
+                  <span class="w-7 h-7 rounded-lg font-black text-sm flex items-center justify-center shrink-0 ${btnStyles[idx]}">${letters[idx]}</span>
+                  <span class="text-sm sm:text-base font-bold text-amber-950">${escapeHtml(opt)}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (data.type === "ANSWER_RESULT") {
+        clearTimeout(clientSyncFallbackTimer);
+        if (typeof data.score === "number") document.getElementById("clientScoreLabel").textContent = data.score + " điểm";
+        if (typeof data.altitude === "number") document.getElementById("clientAltitudeLabel").textContent = "Độ cao: " + data.altitude + "m";
+        document.getElementById("clientBodyArea").innerHTML = `
+          <div class="bamboo-board p-6 text-center my-auto">
+            <div class="text-5xl mb-2">${data.correct ? "🎉" : "💨"}</div>
+            <h3 class="text-2xl font-black ${data.correct ? "text-emerald-700" : "text-red-700"}">
+              ${data.correct ? "CHÍNH XÁC! +100Đ" : "CHƯA CHÍNH XÁC!"}
+            </h3>
+          </div>
+        `;
+        clearTimeout(clientTransitionTimer);
+        clientTransitionTimer = setTimeout(() => {
+          if (data.nextState) {
+            if (data.nextState.finished) {
+              handleClientReceiveData(Object.assign({ type: "TEAM_FINISHED", targetTeamIdx: myIdx }, data.nextState));
+            } else {
+              handleClientReceiveData(Object.assign({ type: "QUESTION_UPDATE", targetTeamIdx: myIdx }, data.nextState));
+            }
+          } else {
+            clientAnswerLocked = false;
+            NetworkManager.sendToHost({ type: "REQUEST_STATE", teamIdx: myIdx });
+          }
+        }, 480);
+      } else if (data.type === "TEAM_FINISHED") {
+        clearTimeout(clientSyncFallbackTimer);
+        clearTimeout(clientTransitionTimer);
+        clientAnswerLocked = true;
+        if (typeof data.score === "number") document.getElementById("clientScoreLabel").textContent = data.score + " điểm";
+        if (typeof data.altitude === "number") document.getElementById("clientAltitudeLabel").textContent = "Độ cao: " + data.altitude + "m";
+        document.getElementById("clientBodyArea").innerHTML = `
+          <div class="bamboo-board p-6 text-center my-auto">
+            <div class="text-5xl mb-2">🏁</div>
+            <h3 class="text-xl font-black text-emerald-800">Hoàn Thành Phần Thi!</h3>
+            <p class="text-sm font-bold text-amber-900 mt-1">Tổng điểm: ${data.score || 0}đ • Độ cao: ${data.altitude || 10}m</p>
+          </div>
+        `;
+      } else if (data.type === "GAME_OVER") {
+        clearTimeout(clientSyncFallbackTimer);
+        clearTimeout(clientTransitionTimer);
+        document.getElementById("clientBodyArea").innerHTML = `
+          <div class="bamboo-board p-6 text-center my-auto">
+            <div class="text-5xl mb-2">🏆</div>
+            <h3 class="text-xl font-black text-amber-950">Hội Thi Đã Tổng Kết!</h3>
+            <p class="text-sm font-bold text-amber-900 mt-1">Hãy xem bảng xếp hạng trên màn hình chính nhé!</p>
+          </div>
+        `;
+      }
+    }
+
+    function submitClientAnswer(optIdx) {
+      if (clientAnswerLocked) return;
+      clientAnswerLocked = true;
+      const myIdx = NetworkManager.clientTeamIdx;
+      const msgId = NetworkManager.clientId + "_" + clientCurrentQIndex + "_" + Date.now();
+      NetworkManager.sendToHost({
+        type: "SUBMIT_ANSWER",
+        teamIdx: myIdx,
+        qIndex: clientCurrentQIndex,
+        optionIdx: optIdx,
+        msgId: msgId
+      });
+      document.getElementById("clientBodyArea").innerHTML = `
+        <div class="bamboo-board p-6 text-center my-auto">
+          <div class="text-4xl mb-2">🪁</div>
+          <div class="text-base font-black text-amber-900">Đang kéo dây diều...</div>
+        </div>
+      `;
+      clearTimeout(clientSyncFallbackTimer);
+      clientSyncFallbackTimer = setTimeout(() => {
+        if (clientAnswerLocked) {
+          NetworkManager.sendToHost({
+            type: "SUBMIT_ANSWER",
+            teamIdx: myIdx,
+            qIndex: clientCurrentQIndex,
+            optionIdx: optIdx,
+            msgId: msgId
+          });
+          NetworkManager.sendToHost({ type: "REQUEST_STATE", teamIdx: myIdx });
+        }
+      }, 1100);
+    }
+
+    // Tự động khôi phục trạng thái câu hỏi khi học sinh mở lại màn hình điện thoại hoặc quay lại từ tab Zalo
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && NetworkManager.mode === "client" && NetworkManager.joinConfirmed) {
+        NetworkManager.sendToHost({ type: "REQUEST_STATE", teamIdx: NetworkManager.clientTeamIdx });
+      }
+    });
+
+    /* ============================================================================
+       7. LOGIC THI ĐẤU CHÍNH, XÁO TRỘN ĐỘC LẬP & VÒNG LẶP VẬT LÝ GIÓ 60FPS
+       ============================================================================ */
+    let gameState = {
+      isRunning: false,
+      teams: [],
+      animFrameId: null,
+      lastTime: 0,
+      clouds: [120, 490, 880, 1260]
+    };
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildTeamQuestions(deckQuestions) {
+      let base = deckQuestions.map(item => ({
+        q: item.q,
+        options: item.options.slice(),
+        answer: item.answer
+      }));
+      if (appState.shufflePerTeam) {
+        base = shuffleArray(base).map(item => {
+          const indexed = item.options.map((text, idx) => ({
+            text,
+            isCorrect: idx === item.answer
+          }));
+          const shuffledOpts = shuffleArray(indexed);
+          return {
+            q: item.q,
+            options: shuffledOpts.map(o => o.text),
+            answer: shuffledOpts.findIndex(o => o.isCorrect)
+          };
+        });
+      }
+      return base;
+    }
+
+    function spawnFloatingEffect(x, y, text, color) {
+      const layer = document.getElementById("floatingEffectsLayer");
+      if (!layer) return;
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("transform", `translate(${x}, ${y})`);
+      g.innerHTML = `
+        <rect x="-46" y="-14" width="92" height="24" rx="12" fill="#fffbeb" stroke="${color}" stroke-width="2.5" />
+        <text x="0" y="3" text-anchor="middle" fill="${color}" font-size="12" font-weight="900">${escapeHtml(text)}</text>
+      `;
+      layer.appendChild(g);
+
+      let step = 0;
+      const anim = () => {
+        step++;
+        const curY = y - step * 1.4;
+        const opacity = Math.max(0, 1 - step / 45);
+        g.setAttribute("transform", `translate(${x}, ${curY})`);
+        g.setAttribute("opacity", opacity.toFixed(2));
+        if (step < 45) {
+          requestAnimationFrame(anim);
+        } else if (g.parentNode) {
+          g.parentNode.removeChild(g);
+        }
+      };
+      requestAnimationFrame(anim);
+    }
+
+    function startGame() {
+      if (NetworkManager.mode === "host") {
+
+         const connectedTeams =
+           TEAM_CONFIGS
+             .slice(0, appState.teamCount)
+             .filter((_, idx) =>
+                NetworkManager.hasActiveTeamConnection(idx));
+
+         const readyTeams =
+              connectedTeams.filter((_, idx) =>
+                   NetworkManager.teamReadyStates[idx]);
+
+         if (
+             connectedTeams.length > 0 &&
+             readyTeams.length < connectedTeams.length
+         ) {
+            showToast(
+              "Vẫn còn đội chưa bấm Sẵn Sàng!"
+            );
+            return;
+         }
+      }
+      const deck = getCurrentDeck();
+      if (!deck || deck.questions.length === 0) {
+        showToast("Bộ đề hiện tại chưa có câu hỏi!");
+        return;
+      }
+
+      closeHostRoomModal();
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("podiumModal").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      document.getElementById("activeDeckBadge").textContent = deck.name;
+
+      const roomBadge = document.getElementById("liveRoomBadge");
+      if (NetworkManager.mode === "host" && NetworkManager.roomCode) {
+        roomBadge.classList.remove("hidden");
+        roomBadge.classList.add("flex");
+        document.getElementById("liveRoomCodeText").textContent = NetworkManager.roomCode;
+      } else {
+        roomBadge.classList.add("hidden");
+        roomBadge.classList.remove("flex");
+      }
+
+      const count = appState.teamCount;
+      const spacing = 1280 / (count + 1);
+      gameState.isRunning = true;
+      gameState.teams = [];
+
+      const charsLayer = document.getElementById("charactersLayer");
+      const kitesLayer = document.getElementById("kitesLayer");
+      const stringsLayer = document.getElementById("kiteStringsLayer");
+      charsLayer.innerHTML = "";
+      kitesLayer.innerHTML = "";
+      stringsLayer.innerHTML = "";
+
+      for (let i = 0; i < count; i++) {
+        const charX = Math.round(80 + spacing * (i + 1));
+        const charY = 358 + (i % 2 === 0 ? 4 : -2);
+        const startKiteX = charX + 45;
+        const startKiteY = 278;
+
+        gameState.teams.push({
+          idx: i,
+          name: appState.teamNames[i],
+          cfg: TEAM_CONFIGS[i],
+          questions: buildTeamQuestions(deck.questions),
+          qIndex: 0,
+          score: 0,
+          correctCount: 0,
+          altitude: 10,
+          finished: false,
+          locked: false,
+          charX,
+          charY,
+          kiteX: startKiteX,
+          kiteY: startKiteY,
+          targetKiteY: startKiteY,
+          pullTimer: 0,
+          blinkTimer: 1.5 + i * 0.7,
+          phase: i * 1.15
+        });
+
+        charsLayer.insertAdjacentHTML("beforeend", buildCharacterRigSVG(i, charX, charY));
+        kitesLayer.insertAdjacentHTML("beforeend", buildKiteSVG(i));
+        stringsLayer.insertAdjacentHTML(
+          "beforeend",
+          `<path id="kiteString_${i}" d="" fill="none" stroke="#fffbeb" stroke-width="2" stroke-linecap="round" opacity="0.9" />`
+        );
+      }
+
+      renderQuizColumns();
+
+      if (NetworkManager.mode === "host") {
+        for (let i = 0; i < count; i++) {
+          sendTeamQuestionToClient(i);
+        }
+      }
+
+      cancelAnimationFrame(gameState.animFrameId);
+      gameState.lastTime = performance.now();
+      gameState.animFrameId = requestAnimationFrame(animateWorldLoop);
+    }
+
+    function renderQuizColumns() {
+      const stage = document.getElementById("quizStage");
+      const count = gameState.teams.length;
+      const gridColsClass =
+        count === 1 ? "grid-cols-1" :
+        count === 2 ? "grid-cols-2" :
+        count === 3 ? "grid-cols-3" :
+        count === 4 ? "grid-cols-2 sm:grid-cols-4" :
+        count === 5 ? "grid-cols-2 sm:grid-cols-5" :
+        "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6";
+
+      stage.className = `grid ${gridColsClass}`;
+      stage.innerHTML = gameState.teams.map(t => renderSingleTeamCardHTML(t)).join("");
+    }
+
+    function renderSingleTeamCardHTML(team) {
+      const cfg = team.cfg;
+      const totalQ = team.questions.length;
+      if (team.finished) {
+        return `
+          <div id="teamCard_${team.idx}" class="bg-amber-50 border-3 rounded-2xl p-2.5 flex flex-col items-center justify-center text-center shadow-md" style="border-color:${cfg.color}">
+            <div class="text-2xl sm:text-3xl mb-1">🏁</div>
+            <div class="font-black text-sm sm:text-base" style="color:${cfg.color}">${escapeHtml(team.name)}</div>
+            <div class="text-xs font-extrabold text-amber-950 mt-0.5">Hoàn thành ${totalQ}/${totalQ} câu</div>
+            <div class="mt-1.5 bg-amber-200/80 px-3 py-1 rounded-full text-xs font-black text-amber-950">
+              ${team.score} điểm • Cao ${team.altitude}m
+            </div>
+          </div>
+        `;
+      }
+
+      const qObj = team.questions[team.qIndex];
+      const letters = ["A", "B", "C", "D"];
+      const optBg = [
+        "hover:bg-red-50 border-red-300",
+        "hover:bg-blue-50 border-blue-300",
+        "hover:bg-amber-50 border-amber-300",
+        "hover:bg-emerald-50 border-emerald-300"
+      ];
+      const badgeBg = ["bg-red-600", "bg-blue-600", "bg-amber-600", "bg-emerald-600"];
+
+      return `
+        <div id="teamCard_${team.idx}" class="bg-[#fffdf7] border-3 rounded-2xl p-2 flex flex-col justify-between overflow-hidden shadow-md" style="border-color:${cfg.color}">
+          <div class="flex items-center justify-between gap-1 pb-1 border-b border-amber-900/15 shrink-0">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cfg.color}"></span>
+              <span class="font-black text-xs truncate" style="color:${cfg.color}">${escapeHtml(team.name)}</span>
+            </div>
+            <div class="text-[11px] font-black text-amber-950 shrink-0">
+              Câu ${team.qIndex + 1}/${totalQ} • <span class="text-red-700">${team.score}đ</span>
+            </div>
+          </div>
+
+          <div class="text-xs sm:text-[13px] font-extrabold text-amber-950 leading-snug my-1 overflow-y-auto max-h-[34%]">
+            ${escapeHtml(qObj.q)}
+          </div>
+
+          <div class="grid grid-cols-1 gap-1 flex-1 content-end">
+            ${qObj.options.map((opt, oIdx) => `
+              <button type="button" onclick="handleTeamAnswer(${team.idx}, ${oIdx})"
+                class="w-full text-left bg-white ${optBg[oIdx]} border-2 rounded-lg px-2 py-1 flex items-center gap-1.5 transition active:scale-98 cursor-pointer">
+                <span class="${badgeBg[oIdx]} text-white text-[10px] font-black w-4 h-4 rounded flex items-center justify-center shrink-0">${letters[oIdx]}</span>
+                <span class="text-[11px] sm:text-xs font-bold text-amber-950 leading-tight line-clamp-2">${escapeHtml(opt)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleTeamAnswer(teamIdx, optionIdx, fromRemote = false) {
+      if (!gameState.isRunning) return;
+      const team = gameState.teams[teamIdx];
+      if (!team || team.finished || team.locked) return;
+
+      team.locked = true;
+      const qObj = team.questions[team.qIndex];
+      const isCorrect = optionIdx === qObj.answer;
+      const cardEl = document.getElementById(`teamCard_${teamIdx}`);
+
+      if (isCorrect) {
+        SoundEngine.playCorrect();
+        team.score += 100;
+        team.correctCount += 1;
+        team.pullTimer = 0.75;
+
+        const ratio = team.correctCount / team.questions.length;
+        team.altitude = Math.round(10 + ratio * 110);
+        team.targetKiteY = Math.round(278 - ratio * 226);
+
+        const badgeText = document.getElementById(`kiteBadgeText_${teamIdx}`);
+        if (badgeText) badgeText.textContent = `${team.score}đ • ${team.altitude}m`;
+
+        spawnFloatingEffect(team.charX, team.charY - 62, "+100đ! 🎉", team.cfg.color);
+        spawnFloatingEffect(team.kiteX, team.kiteY - 65, `▲ ${team.altitude}m`, "#15803d");
+
+        if (cardEl) {
+          cardEl.classList.add("anim-correct");
+          cardEl.style.backgroundColor = "#dcfce7";
+        }
+      } else {
+        SoundEngine.playWrong();
+        if (cardEl) {
+          cardEl.classList.add("anim-wrong");
+          cardEl.style.backgroundColor = "#fee2e2";
+        }
+      }
+
+      const nextQIndex = team.qIndex + 1;
+      const willFinish = nextQIndex >= team.questions.length;
+      const nextQObj = !willFinish ? team.questions[nextQIndex] : null;
+      const nextStatePayload = willFinish
+        ? { finished: true, score: team.score, altitude: team.altitude }
+        : {
+            finished: false,
+            qIndex: nextQIndex,
+            totalQ: team.questions.length,
+            question: { q: nextQObj.q, options: nextQObj.options },
+            score: team.score,
+            altitude: team.altitude
+          };
+
+      if (NetworkManager.mode === "host") {
+        NetworkManager.sendToTeam(teamIdx, {
+          type: "ANSWER_RESULT",
+          targetTeamIdx: teamIdx,
+          correct: isCorrect,
+          score: team.score,
+          altitude: team.altitude,
+          nextState: nextStatePayload
+        });
+      }
+
+      setTimeout(() => {
+        team.qIndex = nextQIndex;
+        team.locked = false;
+        if (willFinish) {
+          team.finished = true;
+        }
+        const currentCard = document.getElementById(`teamCard_${teamIdx}`);
+        if (currentCard) {
+          currentCard.outerHTML = renderSingleTeamCardHTML(team);
+        }
+        if (NetworkManager.mode === "host") {
+          sendTeamQuestionToClient(teamIdx);
+        }
+        if (gameState.teams.every(t => t.finished)) {
+          setTimeout(showPodiumResults, 450);
+        }
+      }, 420);
+    }
+
+    function animateWorldLoop(now) {
+      if (!gameState.isRunning) return;
+      const dt = Math.min(0.05, (now - gameState.lastTime) / 1000);
+      gameState.lastTime = now;
+      const t = now / 1000;
+
+      const cloudSpeeds = [11, 8, 13, 9];
+      for (let c = 0; c < 4; c++) {
+        gameState.clouds[c] += cloudSpeeds[c] * dt;
+        if (gameState.clouds[c] > 1480) gameState.clouds[c] = -220;
+        const cEl = document.getElementById(`cloud${c}`);
+        if (cEl) {
+          const yBase = [52, 95, 42, 108][c];
+          const sc = [1, 0.82, 1.08, 0.75][c];
+          cEl.setAttribute("transform", `translate(${gameState.clouds[c].toFixed(1)}, ${yBase}) scale(${sc})`);
+        }
+      }
+
+      gameState.teams.forEach(team => {
+        const i = team.idx;
+        team.kiteY += (team.targetKiteY - team.kiteY) * Math.min(1, dt * 4.5);
+
+        const swayX = Math.sin(t * 1.5 + team.phase) * 16 + Math.cos(t * 0.7 + i) * 7;
+        const bobY = Math.sin(t * 2.2 + team.phase) * 5;
+        const curKiteX = team.charX + 42 + swayX;
+        const curKiteY = team.kiteY + bobY;
+        team.kiteX = curKiteX;
+
+        const tiltAngle = Math.sin(t * 1.9 + team.phase) * 11 + (team.pullTimer > 0 ? -12 : 4);
+
+        const kiteGroup = document.getElementById(`kiteGroup_${i}`);
+        const kiteVisual = document.getElementById(`kiteVisual_${i}`);
+        if (kiteGroup) {
+          kiteGroup.setAttribute("transform", `translate(${curKiteX.toFixed(1)}, ${curKiteY.toFixed(1)})`);
+        }
+        if (kiteVisual) {
+          const glowFilter = team.pullTimer > 0 ? `drop-shadow(0 0 10px ${team.cfg.color})` : "";
+          kiteVisual.setAttribute("transform", `rotate(${tiltAngle.toFixed(1)}) scale(${team.pullTimer > 0 ? 1.12 : 1})`);
+          kiteVisual.style.filter = glowFilter;
+        }
+
+        let pullOffset = 0;
+        let jumpY = 0;
+        if (team.pullTimer > 0) {
+          team.pullTimer = Math.max(0, team.pullTimer - dt);
+          pullOffset = Math.sin((team.pullTimer / 0.75) * Math.PI);
+          jumpY = -pullOffset * 8;
+        }
+
+        const charRoot = document.getElementById(`charRoot_${i}`);
+        if (charRoot) {
+          charRoot.setAttribute("transform", `translate(${team.charX}, ${(team.charY + jumpY).toFixed(1)})`);
+        }
+
+        const torsoEl = document.getElementById(`charTorso_${i}`);
+        const headEl = document.getElementById(`charHead_${i}`);
+        const leftArmEl = document.getElementById(`charLeftArm_${i}`);
+        const rightArmEl = document.getElementById(`charRightArm_${i}`);
+        const eyesEl = document.getElementById(`charEyes_${i}`);
+
+        const breathY = Math.sin(t * 3 + team.phase) * 1.1;
+        const leanBack = -3 - pullOffset * 13;
+        if (torsoEl) {
+          torsoEl.setAttribute("transform", `translate(0, ${breathY.toFixed(1)}) rotate(${leanBack.toFixed(1)})`);
+        }
+        if (headEl) {
+          const lookUp = -10 + Math.sin(t * 1.6 + team.phase) * 3 - pullOffset * 5;
+          headEl.setAttribute("transform", `translate(0, -35) rotate(${lookUp.toFixed(1)})`);
+        }
+        if (leftArmEl) {
+          const armSwing = Math.sin(t * 2.5 + team.phase) * 8 + pullOffset * 20;
+          leftArmEl.setAttribute("transform", `translate(-14, -29) rotate(${armSwing.toFixed(1)})`);
+        }
+        if (rightArmEl) {
+          const pullArm = -pullOffset * 26 + Math.sin(t * 2.1 + team.phase) * 4;
+          rightArmEl.setAttribute("transform", `translate(14, -29) rotate(${pullArm.toFixed(1)})`);
+        }
+
+        team.blinkTimer -= dt;
+        if (eyesEl) {
+          if (team.blinkTimer <= 0 && team.blinkTimer > -0.14) {
+            eyesEl.setAttribute("transform", "translate(0, -11) scale(1, 0.12) translate(0, 11)");
+          } else {
+            eyesEl.removeAttribute("transform");
+            if (team.blinkTimer <= -0.14) {
+              team.blinkTimer = 2.6 + Math.random() * 2.5;
+            }
+          }
+        }
+
+        const stringEl = document.getElementById(`kiteString_${i}`);
+        if (stringEl) {
+          const handX = team.charX + 32 - pullOffset * 8;
+          const handY = team.charY + jumpY - 40 + pullOffset * 5;
+          const slack = team.pullTimer > 0 ? 4 : (22 + Math.sin(t * 3.2 + team.phase) * 6);
+          const midX = (handX + curKiteX) * 0.5 + slack * 0.6;
+          const midY = (handY + curKiteY) * 0.5 + slack;
+          stringEl.setAttribute("d", `M${handX.toFixed(1)},${handY.toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${curKiteX.toFixed(1)},${curKiteY.toFixed(1)}`);
+        }
+      });
+
+      gameState.animFrameId = requestAnimationFrame(animateWorldLoop);
+    }
+
+    /* ============================================================================
+       8. TỔNG KẾT XẾP HẠNG HUY CHƯƠNG & HIỆU ỨNG PHÁO GIẤY
+       ============================================================================ */
+    function finishGameEarly() {
+      showCustomDialog({
+        title: "Tổng Kết Hội Thi",
+        message: "Bạn muốn kết thúc lượt thi và công bố bảng xếp hạng ngay bây giờ?",
+        onConfirm: showPodiumResults
+      });
+    }
+
+    function confirmBackHome() {
+      showCustomDialog({
+        title: "Về Trang Chủ",
+        message: "Quay về trang chủ sẽ dừng lượt thả diều hiện tại. Bạn chắc chắn chứ?",
+        onConfirm: () => {
+          gameState.isRunning = false;
+          cancelAnimationFrame(gameState.animFrameId);
+          document.getElementById("gameScreen").classList.add("hidden");
+          document.getElementById("homeScreen").classList.remove("hidden");
+          renderHomeUI();
+        }
+      });
+    }
+
+    function showPodiumResults() {
+      gameState.isRunning = false;
+      cancelAnimationFrame(gameState.animFrameId);
+      SoundEngine.playVictory();
+
+      const sorted = gameState.teams.slice().sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.altitude - a.altitude;
+      });
+
+      if (NetworkManager.mode === "host") {
+        NetworkManager.broadcastGameOver(sorted.map(t => ({
+          name: t.name,
+          score: t.score,
+          altitude: t.altitude
+        })));
+      }
+
+      const medals = ["🥇", "🥈", "🥉", "🏅", "🎖️", "🎗️"];
+      const listEl = document.getElementById("podiumList");
+      listEl.innerHTML = sorted.map((t, rank) => `
+        <div class="flex items-center justify-between bg-white/95 border-2 rounded-2xl px-3.5 py-2.5 shadow-xs" style="border-color:${t.cfg.color}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">${medals[rank] || "🏅"}</span>
+            <div class="min-w-0">
+              <div class="font-black text-sm sm:text-base truncate" style="color:${t.cfg.color}">${escapeHtml(t.name)}</div>
+              <div class="text-[11px] font-bold text-amber-900">${t.cfg.kiteName} • Đúng ${t.correctCount}/${t.questions.length} câu</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-black text-base sm:text-lg text-amber-950">${t.score} điểm</div>
+            <div class="text-xs font-extrabold text-sky-700">Độ cao: ${t.altitude}m</div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("podiumModal").classList.remove("hidden");
+      launchConfetti();
+    }
+
+    function restartSameMatch() {
+      document.getElementById("podiumModal").classList.add("hidden");
+      startGame();
+    }
+
+    function returnToHomeFromPodium() {
+      document.getElementById("podiumModal").classList.add("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("homeScreen").classList.remove("hidden");
+      renderHomeUI();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#ef4444", "#facc15", "#3b82f6", "#22c55e", "#a855f7", "#f97316"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2 + Math.random() * 3.5,
+        vx: (Math.random() - 0.5) * 2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.15
+      }));
+
+      let frames = 0;
+      function step() {
+        if (document.getElementById("podiumModal").classList.contains("hidden")) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height) p.y = -15;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 360) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ============================================================================
+       9. KHỞI TẠO ỨNG DỤNG KHI TẢI TRANG
+       ============================================================================ */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadAppState();
+      renderHomeUI();
+
+      // Tự động mở khung nhập mã phòng & dò đội ngay khi học sinh quét QR (?room=XXXX)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get("room");
+        if (roomParam) {
+          openClientJoinModal(roomParam);
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
